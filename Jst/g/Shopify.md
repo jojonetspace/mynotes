@@ -24,7 +24,7 @@ https://admin.shopify.com/store/wujingtest-3xl0a5as/products
 
 todo:
 ![[Pasted image 20261126163448.png]]
-1. 厂商![[Pasted image 20261126134613.png|309]]
+1. 厂商![[Pasted image 20261126134613.png|309]]品牌还是厂商
 2. 产品原数据：https://help.shopify.com/zh-CN/manual/custom-data/features![[Pasted image 20261126135149.png]]
 3. ![[Pasted image 20261126135158.png]]
 4. 跨店复制和批量修改属性页。跨店复制时值是 A 店铺的条目 ID，到 B 店铺会写入失败。这个放到之后做复制和批量适配时一起处理。
@@ -33,6 +33,7 @@ todo:
 - 刊登列表页：列配置、搜索项、FixedFilter、按钮权限要按 `listing-index-page` skill 再核对一遍，目前只确认了 `Index.json` 里有 Shopify。
 - 销售渠道:固定枚举，仅两项：在线商店、POS；原型默认选中「在线商店」
 - 商品标签需要支持自定义添加
+- 物流属性
 
 
 | [名称](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=name)                               | [类型](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=type) | [状态](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=status) | [组织](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=organization) | 套餐  | [上次访问时间](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=last_accessed) | 行动  |
