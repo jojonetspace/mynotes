@@ -32,8 +32,6 @@ todo:
 6. 批量操作：`BatchOperate.cshtml` 和 `batch-stock-price.js` 里没有 Shopify 分支。多仓库存选择、刷新仓库、预售平台列表目前只认 Shopee、Lazada、TikTok，Shopify 多 location 店铺批量改库存可能走不通。这部分对应 `listing-batch-operations` skill。
 - 刊登列表页：列配置、搜索项、FixedFilter、按钮权限要按 `listing-index-page` skill 再核对一遍，目前只确认了 `Index.json` 里有 Shopify。
 - 销售渠道:固定枚举，仅两项：在线商店、POS；原型默认选中「在线商店」
-- 商品标签需要支持自定义添加
-- 商品下载按是否是listingedit来判断接口取什么数据
 
 
 | [名称](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=name)                               | [类型](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=type) | [状态](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=status) | [组织](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=organization) | 套餐  | [上次访问时间](https://dev.shopify.com/dashboard/129472160/stores?direction=asc&sort=last_accessed) | 行动  |
