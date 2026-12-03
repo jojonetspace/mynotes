@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopify 创建商品 - 原型</title>
+    <link rel="stylesheet" href="https://gweb.jushuitan.cn/css/common.css" />
+    <link rel="stylesheet" href="https://gweb.jushuitan.cn/css/base.css" />
+    <link rel="stylesheet" href="https://gweb.jushuitan.cn/css/iconfont/g/iconfont.css" />
+    <link rel="stylesheet" href="https://global-static.jushuitan.cn/jstUi2.0/lib/style.css" />
+    <style>
+        /* 以下样式提取自系统刊登页 item-creator.css / standard.css，保证视觉一致 */
+        html, body { height: 100%; margin: 0; }
+        .page { display: flex; flex-direction: column; height: 100vh; background: #f0f2f5; }
+        .page-body { display: flex; flex: 1; min-height: 0; }
+
+        /* 左侧店铺面板 */
+        .shops-panel { width: 200px; flex-shrink: 0; background: #eee; padding: 10px; overflow: auto; }
+        .shops-panel .panel-title { font-size: 14px; color: #000; margin-bottom: 8px; }
+        .platform-item { display: flex; align-items: center; gap: 6px; padding: 8px; margin-bottom: 8px; background: #fff; border: 1px solid transparent; border-radius: 2px; cursor: pointer; }
+        .platform-item:hover { border: 1px solid #eee; box-shadow: 0 2px 12px 0 rgba(0, 0, 0, .1); }
+        .platform-item.active { border: 1px solid #0094ff; }
+        .platform-icon-small { width: 18px; height: 18px; border-radius: 3px; background: #95bf47; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .platform-item .shop-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .platform-item .shop-sub { font-size: 12px; color: #999; }
+        .add-shop { text-align: center; padding: 6px 0; }
+
+        /* 中间表单 */
+        .main-form { flex: 1; min-width: 0; overflow: auto; padding: 12px; }
+        .custom-block { background-color: #fff; border-radius: 2px; margin-bottom: 10px; }
+        .form-content-wrapper { padding: 0 20px; margin-bottom: 6px; background: #fff; }
+        .title { font-size: 16px; font-weight: 400; color: #000; padding-left: 10px; width: 100%; line-height: 22px; display: flex; align-items: center; height: 40px; }
+        .title-wrapper { font-size: 16px; display: inline-block; position: relative; padding-left: 10px; }
+        .title-wrapper::before { position: absolute; content: ""; height: 100%; width: 4px; border-radius: 2px; background: #0094ff; left: 0; }
+        .block-header { display: flex; align-items: center; height: 40px; padding: 0 10px; border-bottom: 1px solid #f2f2f2; }
+        .block-header .title-wrapper { margin-left: 0; }
+        .block-header .tip { margin-left: 10px; font-size: 12px; color: #999; }
+        .block-body { padding: 16px 20px 6px; }
+        .width100 { width: 100% !important; }
+        .width50s { padding-right: 20px; width: 50% !important; }
+        .flex-wrap-display { display: flex; flex-wrap: wrap; }
+        .flex-align-center { display: flex; align-items: center; }
+        .describe-sub { margin-top: 8px; margin-bottom: 20px; }
+        .describe-sub, .describe-sub span, .describe-sub div { font-size: 12px; color: #ccc; line-height: 16px; }
+        .text-gray { color: #6C6C6C; line-height: 28px; }
+        .link-icon { color: #0094ff; cursor: pointer; margin-left: 5px; }
+        .j-form .j-form-item div.j-input, .j-form .j-form-item div.j-select { width: 300px; }
+        .j-form-item__label { color: #000; }
+
+        /* 富文本占位 */
+        .editor-toolbar { display: flex; align-items: center; flex-wrap: wrap; height: 34px; padding: 0 8px; background: #f7f9fb; border: 1px solid #dcdfe6; border-bottom: 0; color: #596579; gap: 12px; }
+        .editor-toolbar span { cursor: default; }
+        .editor-wrap { width: 100%; }
+        .editor-wrap .j-input { width: 100% !important; }
+
+        /* 图片 */
+        .picture-upload { display: flex; flex-wrap: wrap; gap: 10px; }
+        .pic-box { position: relative; width: 120px; height: 120px; border: 1px solid #e4e7ed; background: #fff; border-radius: 2px; overflow: hidden; }
+        .pic-box img { width: 100%; height: 100%; object-fit: cover; }
+        .pic-box .pic-main { position: absolute; left: 0; top: 0; padding: 0 6px; font-size: 12px; color: #fff; background: #0094ff; }
+        .pic-box .pic-del { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; color: #fff; background: rgba(0,0,0,.5); cursor: pointer; }
+        .pic-add { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 120px; height: 120px; border: 1px dashed #c0c4cc; color: #909399; cursor: pointer; border-radius: 2px; background: #fafafa; }
+        .pic-add:hover { border-color: #0094ff; color: #0094ff; }
+        .pic-add b { font-size: 28px; font-weight: 300; line-height: 30px; }
+
+        /* 规格主题 */
+        .theme-panel { background: #eee; padding: 10px; margin-top: 10px; position: relative; border-radius: 4px; }
+        .theme-head { font-size: 14px; color: #000; margin-bottom: 8px; }
+        .close-btn-abs { position: absolute; right: 10px; top: 10px; font-size: 12px; line-height: 14px; }
+        .attr-list-container { display: flex; margin: 10px 0; flex-wrap: wrap; }
+        .attr-item-spacing { margin-right: 20px; margin-bottom: 5px; align-items: center; display: flex; }
+        .color-dot { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border: 1px solid rgba(0,0,0,.2); border-radius: 2px; vertical-align: middle; }
+        .theme-input { width: 200px; margin-right: 10px; }
+        .table-container { width: 100%; margin-top: 6px; }
+        .table-tools { display: flex; align-items: center; justify-content: flex-end; width: 100%; }
+        .batch-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 10px; margin: 6px 0; background: #f7f9fb; border: 1px dashed #d9e2ec; }
+        .batch-bar .j-input { width: 120px !important; }
+        .metafield-wrap { width: 100%; }
+        .metafield-head, .metafield-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+        .metafield-head { color: #6C6C6C; font-size: 12px; margin-bottom: 4px; }
+        .metafield-wrap .mf-col-ns { width: 160px; flex-shrink: 0; }
+        .metafield-wrap .mf-col-key { width: 160px; flex-shrink: 0; }
+        .metafield-wrap .mf-col-type { width: 180px; flex-shrink: 0; }
+        .metafield-wrap .mf-col-value { flex: 1; min-width: 0; }
+        .metafield-wrap .mf-col-op { width: 50px; flex-shrink: 0; }
+        .metafield-wrap .j-input, .metafield-wrap .j-select { width: 100% !important; }
+        .weight-cell { display: flex; align-items: center; gap: 6px; width: 100%; }
+        .weight-cell .j-input { flex: 1; min-width: 0; width: auto !important; }
+        .weight-cell .j-select { width: 78px !important; flex-shrink: 0; }
+        .empty-tip { padding: 20px; text-align: center; color: #999; background: #fafafa; }
+
+        /* 右侧目录 */
+        .catalog-panel { width: 150px; flex-shrink: 0; background: #fff; padding: 14px 0; overflow: auto; }
+        .catalog-item { padding: 8px 0 8px 18px; color: #6C6C6C; cursor: pointer; border-left: 2px solid transparent; }
+        .catalog-item:hover, .catalog-item.active { color: #0094ff; border-left-color: #0094ff; }
+
+        /* 底部按钮栏 */
+        .button-bar-border { display: flex; align-items: center; height: 50px; padding: 0 16px; background: #fff; border-top: 1px solid #e8e8e8; flex-shrink: 0; }
+        .goods-title-wrapper { display: flex; flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: #000; overflow: hidden; }
+        .goods-title-wrapper .mr-20 { margin-right: 20px; white-space: nowrap; }
+        .button-right { margin-left: auto; white-space: nowrap; flex-shrink: 0; }
+        .button-right span.hint { margin-right: 10px; font-size: 12px; color: #999; }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="page">
+        <div class="page-body">
+
+            <!-- 左侧：店铺卡片列表 -->
+            <div class="shops-panel">
+                <div class="panel-title">已选店铺（{{ shops.filter(s => s.checked).length }}）</div>
+                <div v-for="shop in shops" :key="shop.id" class="platform-item" :class="{active: currentShopId === shop.id}" v-on:click="currentShopId = shop.id">
+                    <j-checkbox v-model="shop.checked"></j-checkbox>
+                    <span class="platform-icon-small">S</span>
+                    <div class="shop-name">
+                        <div>{{ shop.name }}</div>
+                        <div class="shop-sub">{{ shop.region }}</div>
+                    </div>
+                </div>
+                <div class="add-shop"><j-button type="link" v-on:click="addShop">+ 添加店铺</j-button></div>
+            </div>
+
+            <!-- 中间：表单 -->
+            <div class="main-form" ref="mainForm" v-on:scroll="onScroll">
+                <j-form :model="form" label-width="110px">
+
+                    <!-- 基本信息 -->
+                    <div class="base-info custom-block" id="catalog-base">
+                        <j-collapse position="right">
+                            <template #header>
+                                <div class="title"><span class="title-wrapper">基本信息</span></div>
+                            </template>
+                            <div class="form-content-wrapper">
+                                <j-form-item label="款式编码" class="width100" required>
+                                    <j-input v-model="form.i_id" top-class="width100 max-width200" maxlength="50" show-word-limit></j-input>
+                                </j-form-item>
+                                <j-form-item label="商品标题" class="width100" required>
+                                    <j-input v-model="form.title" top-class="width100" maxlength="255" show-word-limit></j-input>
+                                </j-form-item>
+                                <j-form-item label="商品副标题" class="width100">
+                                    <j-input v-model="form.subtitle" top-class="width100" maxlength="255" show-word-limit placeholder="输入商品卖点或补充说明"></j-input>
+                                </j-form-item>
+                                <j-form-item label="备注" class="width100">
+                                    <j-input v-model="form.remark" top-class="width100" type="textarea" maxlength="500" show-word-limit></j-input>
+                                </j-form-item>
+                            </div>
+                        </j-collapse>
+                    </div>
+
+                    <!-- 类目及属性 -->
+                    <div class="base-info custom-block" id="catalog-category">
+                        <j-collapse position="right">
+                            <template #header>
+                                <div class="title"><span class="title-wrapper">类目及属性</span></div>
+                            </template>
+                            <div class="form-content-wrapper flex-wrap-display">
+                                <j-form-item label="选择分类" class="width50s category-wrapper">
+                                    <j-select v-model="form.category" class="width100" clearable filterable placeholder="请选择分类">
+                                        <j-option v-for="item in categoryOptions" :key="item" :value="item" :label="item"></j-option>
+                                    </j-select>
+                                    <i class="j-icon icon-exchangerate link-icon" title="刷新分类" v-on:click="refreshCategory"></i>
+                                </j-form-item>
+                                <j-form-item label="供应商" class="width50s">
+                                    <j-input v-model="form.vendor" top-class="width100" maxlength="100" show-word-limit></j-input>
+                                </j-form-item>
+                                <j-form-item label="Collections" class="width50s">
+                                    <j-select v-model="form.collections" class="width100" multiple clearable filterable collapse-tags placeholder="请选择 Collections">
+                                        <j-option v-for="item in collectionOptions" :key="item" :value="item" :label="item"></j-option>
+                                    </j-select>
+                                </j-form-item>
+                                <j-form-item label="销售渠道" class="width50s">
+                                    <j-select v-model="form.channels" class="width100" multiple clearable collapse-tags placeholder="请选择销售渠道">
+                                        <j-option v-for="item in channelOptions" :key="item" :value="item" :label="item"></j-option>
+                                    </j-select>
+                                </j-form-item>
+                                <j-form-item label="商品标签" class="width100">
+                                    <j-select v-model="form.tags" class="width100" multiple filterable allow-create clearable placeholder="输入标签后回车添加"></j-select>
+                                </j-form-item>
+                                <j-form-item label="元字段" class="width100">
+                                    <div class="metafield-wrap">
+                                        <div v-if="metafields.length" class="metafield-head">
+                                            <span class="mf-col-ns">命名空间</span>
+                                            <span class="mf-col-key">键</span>
+                                            <span class="mf-col-type">类型</span>
+                                            <span class="mf-col-value">值</span>
+                                            <span class="mf-col-op">操作</span>
+                                        </div>
+                                        <div v-for="(mf, index) in metafields" :key="mf.id" class="metafield-row">
+                                            <j-input v-model="mf.namespace" class="mf-col-ns" placeholder="如 custom" maxlength="255"></j-input>
+                                            <j-input v-model="mf.key" class="mf-col-key" placeholder="如 material_care" maxlength="64"></j-input>
+                                            <j-select v-model="mf.type" class="mf-col-type" :clearable="false" v-on:change="mf.value = mf.type === 'boolean' ? 'true' : ''">
+                                                <j-option v-for="item in metafieldTypeOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                            </j-select>
+                                            <div class="mf-col-value">
+                                                <j-select v-if="mf.type === 'boolean'" v-model="mf.value" :clearable="false">
+                                                    <j-option value="true" label="是"></j-option>
+                                                    <j-option value="false" label="否"></j-option>
+                                                </j-select>
+                                                <j-input v-else-if="mf.type === 'multi_line_text_field'" v-model="mf.value" type="textarea" :rows="2" placeholder="请输入值"></j-input>
+                                                <j-input v-else v-model="mf.value" :type="mf.type === 'number_integer' || mf.type === 'number_decimal' ? 'number' : 'text'" placeholder="请输入值"></j-input>
+                                            </div>
+                                            <j-button type="link" class="mf-col-op" v-on:click="removeMetafield(index)">删除</j-button>
+                                        </div>
+                                        <div>
+                                            <j-button type="link" v-on:click="addMetafield">+ 添加元字段</j-button>
+                                            <span class="text-gray" style="margin-left:8px;">已添加 {{ metafields.length }} 个</span>
+                                        </div>
+                                        <div class="describe-sub" style="margin:4px 0 0;">
+                                            <div>元字段用于补充 Shopify 商品的自定义数据。命名空间和键组合后在同一商品内不能重复，只能包含字母、数字、下划线和连字符。</div>
+                                        </div>
+                                    </div>
+                                </j-form-item>
+                            </div>
+                        </j-collapse>
+                    </div>
+
+                    <!-- 图片与描述 -->
+                    <div class="media-wrapper custom-block" id="catalog-media">
+                        <j-collapse position="right">
+                            <template #header>
+                                <div class="title"><span class="title-wrapper">图片与描述</span></div>
+                            </template>
+                            <div class="form-content-wrapper">
+                                <j-form-item label="商品图片" required>
+                                    <div class="picture-upload">
+                                        <div v-for="(img, index) in images" :key="index" class="pic-box">
+                                            <img :src="img" alt="商品图片" />
+                                            <span v-if="index === 0" class="pic-main">主图</span>
+                                            <span class="pic-del" v-on:click="images.splice(index, 1)">×</span>
+                                        </div>
+                                        <label v-if="images.length < maxImages" class="pic-add">
+                                            <input type="file" accept="image/*" multiple style="display:none" v-on:change="uploadImages" />
+                                            <b>+</b>
+                                            <span>上传图片</span>
+                                        </label>
+                                    </div>
+                                </j-form-item>
+                                <div class="describe-sub">
+                                    <div>支持 JPG、JPEG、PNG 格式，建议尺寸 800×800 以上，最多 {{ maxImages }} 张（已上传 {{ images.length }} 张），第一张为主图。</div>
+                                    <div>此处的商品图库会与变种单独上传的图片在前台合并展示，容易出现重复图片。变种图片请优先引用此处已上传的图片，不要重复上传。</div>
+                                </div>
+                                <j-form-item label="商品描述" class="width100">
+                                    <div class="editor-wrap">
+                                        <div class="editor-toolbar">
+                                            <span>↶</span><span>↷</span><span><b>B</b></span><span><i>I</i></span><span><u>U</u></span>
+                                            <span>字号</span><span>颜色</span><span>对齐</span><span>列表</span><span>链接</span><span>插入图片</span><span>源码</span>
+                                        </div>
+                                        <j-input v-model="form.description" type="textarea" :rows="8" placeholder="请输入商品描述，支持富文本"></j-input>
+                                    </div>
+                                </j-form-item>
+                            </div>
+                        </j-collapse>
+                    </div>
+
+                    <!-- 规格属性 -->
+                    <div class="multi-attribute custom-block" id="catalog-specification">
+                        <j-collapse position="right">
+                            <template #header>
+                                <div class="title"><span class="title-wrapper">规格属性</span></div>
+                            </template>
+                            <j-form-item label="是否启用变体" class="form-content-wrapper">
+                                <j-switch class="switch-block" v-model="form.hasVariant"></j-switch>
+                            </j-form-item>
+
+                            <!-- 非变体 -->
+                            <div v-if="!form.hasVariant" class="form-content-wrapper flex-wrap-display">
+                                <j-form-item label="商品编码" class="width100">
+                                    <j-input v-model="single.sku" top-class="width100 max-width200" maxlength="100" show-word-limit></j-input>
+                                </j-form-item>
+                                <j-form-item label="Barcode" class="width100">
+                                    <j-input v-model="single.barcode" top-class="width100 max-width200"></j-input>
+                                </j-form-item>
+                                <j-form-item label="售价" class="width50s" required>
+                                    <j-input v-model="single.price" type="number" top-class="width100" placeholder="只填写数字"></j-input>
+                                </j-form-item>
+                                <j-form-item label="MSRP" class="width50s">
+                                    <j-input v-model="single.msrp" type="number" top-class="width100" placeholder="不填或大于售价，填 0 清除"></j-input>
+                                </j-form-item>
+                                <div class="describe-sub width100" style="margin-top:0;margin-bottom:12px;">
+                                    <div>价格、MSRP 只传数字，币种以 Shopify 后台设置为准。</div>
+                                    <div>MSRP 不填则不展示划线价；填写时必须大于售价；填 0 表示清除已有 MSRP。</div>
+                                </div>
+                                <j-form-item label="库存" class="width50s">
+                                    <j-input v-model="single.stock" type="number" top-class="width100"></j-input>
+                                </j-form-item>
+                                <j-form-item label="库存支持" class="width50s">
+                                    <j-select v-model="single.stockPolicy" class="width100" :clearable="false">
+                                        <j-option v-for="item in stockPolicyOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                    </j-select>
+                                </j-form-item>
+                                <j-form-item label="重量" class="width50s">
+                                    <div class="weight-cell">
+                                        <j-input v-model="single.weight" type="number" placeholder="重量"></j-input>
+                                        <j-select v-model="single.weightUnit" :clearable="false">
+                                            <j-option v-for="item in weightUnitOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                        </j-select>
+                                    </div>
+                                </j-form-item>
+                            </div>
+
+                            <!-- 变体 -->
+                            <div v-else class="form-content-wrapper">
+                                <j-form-item label="规格主题">
+                                    <div class="flex-align-center" style="flex-wrap:wrap;">
+                                        <j-checkbox v-for="theme in themes" :key="theme.name" v-model="theme.enabled" :disabled="!theme.enabled && enabledThemeCount >= maxThemes" style="margin-right:16px;">{{ theme.name }}</j-checkbox>
+                                        <j-input v-model="newThemeName" class="theme-input" placeholder="自定义规格主题" maxlength="30"></j-input>
+                                        <j-button type="primary" v-on:click="addTheme">添加自定义主题</j-button>
+                                    </div>
+                                </j-form-item>
+
+                                <template v-for="theme in themes" :key="theme.name">
+                                    <div v-if="theme.enabled" class="theme-panel">
+                                        <div class="theme-head">规格属性：{{ theme.name }}</div>
+                                        <j-button type="link" class="close-btn-abs" v-on:click="theme.enabled = false">移除</j-button>
+                                        <div class="attr-list-container">
+                                            <div v-for="val in theme.values" :key="val.value" class="attr-item-spacing">
+                                                <j-checkbox v-model="theme.selected" :value="val.value">
+                                                    <span v-if="val.hex" class="color-dot" :style="{background: val.hex}"></span>{{ val.label }}
+                                                </j-checkbox>
+                                            </div>
+                                        </div>
+                                        <div class="flex-align-center">
+                                            <j-input v-model="theme.newValue" class="theme-input" :placeholder="'输入要添加的' + theme.name + '值'" maxlength="50"></j-input>
+                                            <j-button type="primary" v-on:click="addThemeValue(theme)">添加</j-button>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <j-form-item class="marB0" style="margin-top:14px;">
+                                    <div class="table-tools">
+                                        <j-button v-if="!batchEdit" type="link" v-on:click="batchEdit = true">批量修改</j-button>
+                                        <template v-else>
+                                            <j-button type="link" v-on:click="fillData">填充</j-button>
+                                            <j-button type="link" v-on:click="batchEdit = false">完成</j-button>
+                                        </template>
+                                    </div>
+                                    <div v-if="batchEdit" class="batch-bar">
+                                        <span class="text-gray">批量设置：</span>
+                                        <j-input v-model="batch.sku" placeholder="商品编码前缀"></j-input>
+                                        <j-input v-model="batch.price" type="number" placeholder="售价"></j-input>
+                                        <j-input v-model="batch.msrp" type="number" placeholder="MSRP"></j-input>
+                                        <j-input v-model="batch.stock" type="number" placeholder="库存"></j-input>
+                                        <j-select v-model="batch.stockPolicy" clearable placeholder="库存支持" style="width:170px;">
+                                            <j-option v-for="item in stockPolicyOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                        </j-select>
+                                        <j-input v-model="batch.weight" type="number" placeholder="重量"></j-input>
+                                        <j-select v-model="batch.weightUnit" clearable placeholder="重量单位" style="width:110px;">
+                                            <j-option v-for="item in weightUnitOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                        </j-select>
+                                    </div>
+                                    <div class="table-container">
+                                        <div v-if="!skus.length" class="empty-tip">请至少选择一个规格值，系统将自动生成变种组合</div>
+                                        <j-table v-else :data="skus" :col-config="skuCols" class="table-full-width img-table" border :max-height="600">
+                                            <template #pic="{ rowData }">
+                                                <div class="pic-box" style="width:60px;height:60px;">
+                                                    <img :src="images[0] || placeholderImg" alt="变种图片" />
+                                                </div>
+                                            </template>
+                                            <template #sku="{ rowData }">
+                                                <j-input v-model="rowData.sku" maxlength="100"></j-input>
+                                            </template>
+                                            <template #barcode="{ rowData }">
+                                                <j-input v-model="rowData.barcode"></j-input>
+                                            </template>
+                                            <template #price="{ rowData }">
+                                                <j-input v-model="rowData.price" type="number"></j-input>
+                                            </template>
+                                            <template #msrp="{ rowData }">
+                                                <j-input v-model="rowData.msrp" type="number"></j-input>
+                                            </template>
+                                            <template #stock="{ rowData }">
+                                                <j-input v-model="rowData.stock" type="number"></j-input>
+                                            </template>
+                                            <template #stockpolicy="{ rowData }">
+                                                <j-select v-model="rowData.stockPolicy" :clearable="false">
+                                                    <j-option v-for="item in stockPolicyOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                                </j-select>
+                                            </template>
+                                            <template #weight="{ rowData }">
+                                                <div class="weight-cell">
+                                                    <j-input v-model="rowData.weight" type="number"></j-input>
+                                                    <j-select v-model="rowData.weightUnit" :clearable="false">
+                                                        <j-option v-for="item in weightUnitOptions" :key="item.value" :value="item.value" :label="item.label"></j-option>
+                                                    </j-select>
+                                                </div>
+                                            </template>
+                                            <template #oper="{ rowData }">
+                                                <j-button type="link" size="small" v-on:click="copySku(rowData)">复制</j-button>
+                                            </template>
+                                        </j-table>
+                                    </div>
+                                    <div class="text-gray" style="margin-top:6px;">共 {{ skus.length }} 个变种</div>
+                                    <div class="describe-sub" style="margin-bottom:6px;">
+                                        <div>规格主题最多启用 {{ maxThemes }} 个（当前 {{ enabledThemeCount }} 个）。</div>
+                                        <div>价格、MSRP 只传数字，币种以 Shopify 后台设置为准；MSRP 不填或大于售价，填 0 表示清除。</div>
+                                        <div>变种图片请优先引用商品图库中已上传的图片，避免与图库图片重复展示。</div>
+                                    </div>
+                                </j-form-item>
+                            </div>
+                        </j-collapse>
+                    </div>
+
+                    <!-- 其他属性 -->
+                    <div class="base-info custom-block" id="catalog-other">
+                        <j-collapse position="right">
+                            <template #header>
+                                <div class="title"><span class="title-wrapper">其他属性</span></div>
+                            </template>
+                            <div class="form-content-wrapper flex-wrap-display">
+                                <j-form-item label="来源URL" class="width100">
+                                    <j-input v-model="form.sourceUrl" top-class="width100" placeholder="用于记录商品来源，方便查找，仅在系统内显示，不会同步到平台"></j-input>
+                                </j-form-item>
+                                <j-form-item label="SEO页面标题" class="width100">
+                                    <j-input v-model="form.seoTitle" top-class="width100" maxlength="70" show-word-limit placeholder="默认使用商品标题"></j-input>
+                                </j-form-item>
+                                <j-form-item label="SEO描述" class="width100">
+                                    <j-input v-model="form.seoDescription" top-class="width100" type="textarea" maxlength="320" show-word-limit placeholder="简要描述商品，有助于搜索引擎收录"></j-input>
+                                </j-form-item>
+                                <j-form-item label="URL句柄" class="width100">
+                                    <j-input v-model="form.handle" top-class="width100 max-width200" placeholder="例如 golden-cat-decoration"></j-input>
+                                </j-form-item>
+
+                            </div>
+                        </j-collapse>
+                    </div>
+                </j-form>
+            </div>
+
+            <!-- 右侧：目录 -->
+            <div class="catalog-panel">
+                <div v-for="item in catalog" :key="item.id" class="catalog-item" :class="{active: activeCatalog === item.id}" v-on:click="scrollToBlock(item.id)">{{ item.label }}</div>
+            </div>
+        </div>
+
+        <!-- 底部按钮栏 -->
+        <div class="button-bar-border">
+            <div class="goods-title-wrapper">
+                <span class="mr-20">ItemId：{{ form.i_id || '新建商品' }}</span>
+                <span class="mr-20"><span class="platform-icon-small" style="margin-right:4px;">S</span>{{ currentShopName }}</span>
+            </div>
+            <span class="button-right">
+                <span class="hint">若需要保存/发布多个商品，则需要勾选多个店铺</span>
+                <j-button v-on:click="handleSync" :disabled="checkedShopCount <= 1">同步</j-button>
+                <j-button v-on:click="handleSave(true)">发布</j-button>
+                <j-button type="primary" v-on:click="handleSave(false)">保存</j-button>
+            </span>
+        </div>
+    </div>
+</div>
+
+<script src="https://gweb.jushuitan.cn/lib/vue/vue.global.prod.min.js"></script>
+<script src="https://global-static.jushuitan.cn/jstUi2.0/lib/j-ui.umd.js"></script>
+<script src="https://gweb.jushuitan.cn/js/common.js"></script>
+<script>
+// 图片占位（内联 SVG，避免外链图片加载失败）
+var PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#f2f4f7"/><text x="120" y="126" font-size="20" text-anchor="middle" fill="#a0a8b5">商品图片</text></svg>');
+
+createApp({
+    data() {
+        return {
+            placeholderImg: PLACEHOLDER,
+            maxImages: 200,
+            // 元字段：命名空间 + 键 + 类型 + 值
+            metafieldSeq: 1,
+            metafieldTypeOptions: [
+                { value: 'single_line_text_field', label: '单行文本' },
+                { value: 'multi_line_text_field', label: '多行文本' },
+                { value: 'number_integer', label: '整数' },
+                { value: 'number_decimal', label: '小数' },
+                { value: 'boolean', label: '布尔（是/否）' },
+                { value: 'url', label: '链接' }
+            ],
+            metafields: [
+                { id: 1, namespace: 'custom', key: 'material_care', type: 'single_line_text_field', value: '擦拭清洁，避免水洗' }
+            ],
+            maxThemes: 3,
+            currentShopId: 1,
+            shops: [
+                { id: 1, name: 'Shopify 测试店铺', region: 'US · USD', checked: true },
+                { id: 2, name: 'Shopify 欧洲站', region: 'EU · EUR', checked: false },
+                { id: 3, name: 'Shopify 英国站', region: 'UK · GBP', checked: false }
+            ],
+            form: {
+                i_id: 'CAT-GOLD-001',
+                title: '金色招财猫桌面摆件',
+                subtitle: '简约家居装饰，为空间增添幸运寓意',
+                remark: '',
+                category: '家居与园艺 / 装饰摆件',
+                vendor: 'CNSC',
+                collections: ['Home Decor'],
+                channels: ['在线商店'],
+                tags: ['摆件', '招财猫'],
+                description: '金色招财猫造型摆件，适合客厅、书房、办公桌等场景。',
+                hasVariant: true,
+                sourceUrl: '',
+                seoTitle: '',
+                seoDescription: '',
+                handle: 'golden-cat-decoration'
+            },
+            categoryOptions: ['家居与园艺 / 装饰摆件', '家居与园艺 / 厨房用品', '服饰与配件 / 电子产品', '服饰与配件 / 服装', '美容与个护 / 护肤'],
+            collectionOptions: ['Home Decor', 'Summer Collection', 'First Manual Collection', 'Macbooks'],
+            channelOptions: ['在线商店', 'POS'],
+            images: [PLACEHOLDER],
+            // 库存支持：deny=不支持负库存购买，continue=支持负库存购买
+            stockPolicyOptions: [
+                { value: 'continue', label: '支持负库存购买' },
+                { value: 'deny', label: '不支持负库存购买' }
+            ],
+            // 重量单位：与 Shopify 支持的单位一致
+            weightUnitOptions: [
+                { value: 'kg', label: 'kg' },
+                { value: 'g', label: 'g' },
+                { value: 'lb', label: 'lb' },
+                { value: 'oz', label: 'oz' }
+            ],
+            single: { sku: '', barcode: '', price: '', msrp: '', stock: '', stockPolicy: 'deny', weight: '', weightUnit: 'kg' },
+            newThemeName: '',
+            themes: [
+                {
+                    name: 'Color', enabled: true, newValue: '', selected: ['White'],
+                    values: [
+                        { label: '白色', value: 'White', hex: '#ffffff' }, { label: '黑色', value: 'Black', hex: '#1f1f1f' },
+                        { label: '红色', value: 'Red', hex: '#f04438' }, { label: '蓝色', value: 'Blue', hex: '#367bf5' },
+                        { label: '绿色', value: 'Green', hex: '#23a66d' }, { label: '黄色', value: 'Yellow', hex: '#f7ce46' }
+                    ]
+                },
+                {
+                    name: 'Size', enabled: true, newValue: '', selected: ['XS'],
+                    values: ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(function (s) { return { label: s, value: s }; })
+                },
+                {
+                    name: 'Material', enabled: false, newValue: '', selected: [],
+                    values: ['Cotton', 'Polyester', 'Metal'].map(function (s) { return { label: s, value: s }; })
+                }
+            ],
+            skus: [],
+            batchEdit: false,
+            batch: { sku: '', price: '', msrp: '', stock: '', stockPolicy: '', weight: '', weightUnit: '' },
+            catalog: [
+                { id: 'catalog-base', label: '基本信息' },
+                { id: 'catalog-category', label: '类目及属性' },
+                { id: 'catalog-media', label: '图片与描述' },
+                { id: 'catalog-specification', label: '规格属性' },
+                { id: 'catalog-other', label: '其他属性' }
+            ],
+            activeCatalog: 'catalog-base'
+        };
+    },
+    computed: {
+        currentShopName() {
+            var shop = this.shops.find(function (s) { return s.id === this.currentShopId; }.bind(this));
+            return shop ? shop.name : '';
+        },
+        enabledThemeCount() {
+            return this.themes.filter(function (t) { return t.enabled; }).length;
+        },
+        checkedShopCount() {
+            return this.shops.filter(function (s) { return s.checked; }).length;
+        },
+        // 变种表格列：规格列随已启用的规格主题变化
+        skuCols() {
+            var cols = [{ name: 'pic', label: '图片', width: 80, template: 'pic' }];
+            this.themes.filter(function (t) { return t.enabled; }).forEach(function (t) {
+                cols.push({ name: t.name, label: t.name, width: 90 });
+            });
+            cols.push(
+                { name: 'sku', label: '商品编码', minWidth: 160, template: 'sku' },
+                { name: 'barcode', label: 'Barcode', width: 140, template: 'barcode' },
+                { name: 'price', label: '售价', width: 110, template: 'price' },
+                { name: 'msrp', label: 'MSRP', width: 110, template: 'msrp' },
+                { name: 'stock', label: '库存', width: 100, template: 'stock' },
+                { name: 'stockPolicy', label: '库存支持', width: 160, template: 'stockpolicy' },
+                { name: 'weight', label: '重量', width: 190, template: 'weight' },
+                { name: 'oper', label: '操作', width: 70, template: 'oper' }
+            );
+            return cols;
+        }
+    },
+    watch: {
+        // 规格主题或勾选值变化后，重新生成变种组合并保留已填数据
+        themes: {
+            deep: true,
+            handler() { this.rebuildSkus(); }
+        }
+    },
+    methods: {
+        notice(msg) {
+            if (typeof $ok === 'function') { $ok(msg); }
+        },
+        warn(msg) {
+            if (typeof $warn === 'function') { $warn(msg); } else if (typeof $ok === 'function') { $ok(msg); }
+        },
+        rebuildSkus() {
+            var old = {};
+            this.skus.forEach(function (s) { old[s.key] = s; });
+            var enabled = this.themes.filter(function (t) { return t.enabled && t.selected.length; });
+            var combos = [{}];
+            enabled.forEach(function (theme) {
+                var next = [];
+                combos.forEach(function (c) {
+                    theme.selected.forEach(function (v) {
+                        var n = Object.assign({}, c);
+                        n[theme.name] = v;
+                        next.push(n);
+                    });
+                });
+                combos = next;
+            });
+            if (!enabled.length) { combos = []; }
+            this.skus = combos.map(function (c) {
+                var key = JSON.stringify(c);
+                return old[key] || Object.assign({ key: key, sku: '', barcode: '', price: '', msrp: '', stock: '', stockPolicy: 'deny', weight: '', weightUnit: 'kg' }, c);
+            });
+        },
+        addTheme() {
+            var name = this.newThemeName.trim();
+            if (!name) { return; }
+            if (this.themes.some(function (t) { return t.name === name; })) {
+                this.warn('规格主题已存在');
+                return;
+            }
+            if (this.enabledThemeCount >= this.maxThemes) {
+                this.warn('规格主题最多启用 ' + this.maxThemes + ' 个，请先移除其他主题');
+                return;
+            }
+            this.themes.push({ name: name, enabled: true, newValue: '', selected: [], values: [] });
+            this.newThemeName = '';
+        },
+        addThemeValue(theme) {
+            var v = (theme.newValue || '').trim();
+            if (!v) { return; }
+            if (theme.values.some(function (x) { return x.value === v; })) {
+                this.warn('该规格值已存在');
+                return;
+            }
+            theme.values.push({ label: v, value: v });
+            theme.selected.push(v);
+            theme.newValue = '';
+        },
+        fillData() {
+            var b = this.batch;
+            this.skus.forEach(function (row, i) {
+                if (b.sku) { row.sku = b.sku + '-' + String(i + 1).padStart(3, '0'); }
+                if (b.price !== '') { row.price = b.price; }
+                if (b.msrp !== '') { row.msrp = b.msrp; }
+                if (b.stock !== '') { row.stock = b.stock; }
+                if (b.stockPolicy) { row.stockPolicy = b.stockPolicy; }
+                if (b.weight !== '') { row.weight = b.weight; }
+                if (b.weightUnit) { row.weightUnit = b.weightUnit; }
+            });
+            this.notice('已填充到全部变种');
+        },
+        copySku(row) {
+            var idx = this.skus.indexOf(row);
+            var copy = Object.assign({}, row, { key: row.key + '#' + Date.now(), sku: '' });
+            this.skus.splice(idx + 1, 0, copy);
+        },
+        uploadImages(e) {
+            var self = this;
+            var files = Array.from(e.target.files).slice(0, this.maxImages - this.images.length);
+            if (e.target.files.length > files.length) { this.warn('图片最多 ' + this.maxImages + ' 张，超出部分已忽略'); }
+            files.forEach(function (file) {
+                var reader = new FileReader();
+                reader.onload = function (ev) { self.images.push(ev.target.result); };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        },
+        addMetafield() {
+            this.metafieldSeq++;
+            this.metafields.push({ id: this.metafieldSeq, namespace: 'custom', key: '', type: 'single_line_text_field', value: '' });
+        },
+        removeMetafield(index) {
+            this.metafields.splice(index, 1);
+        },
+        // 校验元字段，返回错误提示；通过返回空字符串
+        checkMetafields() {
+            var reg = /^[A-Za-z0-9_-]+$/;
+            var used = {};
+            for (var i = 0; i < this.metafields.length; i++) {
+                var mf = this.metafields[i];
+                var no = '第 ' + (i + 1) + ' 个元字段';
+                if (!mf.namespace.trim() || !mf.key.trim()) { return no + '的命名空间和键不能为空'; }
+                if (!reg.test(mf.namespace.trim()) || !reg.test(mf.key.trim())) { return no + '的命名空间和键只能包含字母、数字、下划线和连字符'; }
+                var id = mf.namespace.trim() + '.' + mf.key.trim();
+                if (used[id]) { return '元字段 ' + id + ' 重复'; }
+                used[id] = true;
+                if (mf.value === '' || mf.value === null || mf.value === undefined) { return no + '的值不能为空'; }
+                if (mf.type === 'number_integer' && !/^-?\d+$/.test(String(mf.value))) { return no + '的值必须是整数'; }
+                if (mf.type === 'url' && !/^https?:\/\//i.test(mf.value)) { return no + '的值必须是以 http:// 或 https:// 开头的链接'; }
+            }
+            return '';
+        },
+        refreshCategory() { this.notice('分类已刷新（原型演示）'); },
+        addShop() { this.notice('添加店铺（原型演示）'); },
+        handleSync() { this.notice('已同步到所选店铺（原型演示）'); },
+        handleSave(publish) {
+            if (!this.form.title.trim()) { this.warn('请填写商品标题'); return; }
+            if (!this.images.length) { this.warn('请至少上传一张商品图片'); return; }
+            if (this.form.hasVariant && !this.skus.length) { this.warn('请至少选择一个规格值'); return; }
+            var mfError = this.checkMetafields();
+            if (mfError) { this.warn(mfError); return; }
+            // MSRP 规则：不填通过；填 0 视为清除；其余必须大于售价
+            var rows = this.form.hasVariant ? this.skus : [this.single];
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                if (row.msrp === '' || row.msrp === null || row.msrp === undefined) { continue; }
+                if (Number(row.msrp) === 0) { row.msrp = ''; continue; }
+                if (!(Number(row.msrp) > Number(row.price))) {
+                    this.warn((this.form.hasVariant ? '第 ' + (i + 1) + ' 个变种' : '') + 'MSRP 必须大于售价（不需要请不填，或填 0 清除）');
+                    return;
+                }
+            }
+            this.notice(publish ? '发布成功（原型演示）' : '保存成功（原型演示）');
+        },
+        scrollToBlock(id) {
+            this.activeCatalog = id;
+            var el = document.getElementById(id);
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        },
+        onScroll() {
+            var box = this.$refs.mainForm;
+            var top = box.getBoundingClientRect().top;
+            var current = this.catalog[0].id;
+            this.catalog.forEach(function (item) {
+                var el = document.getElementById(item.id);
+                if (el && el.getBoundingClientRect().top - top <= 40) { current = item.id; }
+            });
+            this.activeCatalog = current;
+        }
+    },
+    mounted() {
+        this.rebuildSkus();
+    }
+});
+</script>
+</body>
+</html>

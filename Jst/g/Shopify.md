@@ -8,12 +8,12 @@ Jst!QzPm@RFV123%
 https://wujingtest-3xl0a5as.myshopify.com
 https://admin.shopify.com/store/wujingtest-3xl0a5as/products
 
-| 权限代码                           | 作用                                      |
-| ------------------------------ | --------------------------------------- |
-| `read_metaobjects`             | 读取元对象条目                                 |
-| `write_metaobjects`            | 创建、修改元对象条目（类目属性的值存在这里）                  |
-| `read_metaobject_definitions`  | 读取元对象定义                                 |
-| `write_metaobject_definitions` | 启用标准元对象定义（如颜色 `shopify--color-pattern`） |
+| 权限代码                           | 作用                                      |     |
+| ------------------------------ | --------------------------------------- | --- |
+| `read_metaobjects`             | 读取元对象条目                                 |     |
+| `write_metaobjects`            | 创建、修改元对象条目（类目属性的值存在这里）                  |     |
+| `read_metaobject_definitions`  | 读取元对象定义                                 |     |
+| `write_metaobject_definitions` | 启用标准元对象定义（如颜色 `shopify--color-pattern`） |     |
 
 | 系统里的叫法 | 存储字段                                     | Shopify 对应                                                                |
 | ------ | ---------------------------------------- | ------------------------------------------------------------------------- |
