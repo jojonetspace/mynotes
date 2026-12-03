@@ -23,13 +23,12 @@ https://admin.shopify.com/store/wujingtest-3xl0a5as/products
 ![[Pasted image 20261125094911.png]]
 
 todo:
-![[Pasted image 20261126163448.png]]
-1. 厂商![[Pasted image 20261126134613.png|309]]品牌还是厂商
-2. 产品原数据：https://help.shopify.com/zh-CN/manual/custom-data/features![[Pasted image 20261126135149.png]]
-3. ![[Pasted image 20261126135158.png]]
-4. 跨店复制和批量修改属性页。跨店复制时值是 A 店铺的条目 ID，到 B 店铺会写入失败。这个放到之后做复制和批量适配时一起处理。
-5. 添加原数据颜色弹窗界面优化
-6. 批量操作：`BatchOperate.cshtml` 和 `batch-stock-price.js` 里没有 Shopify 分支。多仓库存选择、刷新仓库、预售平台列表目前只认 Shopee、Lazada、TikTok，Shopify 多 location 店铺批量改库存可能走不通。这部分对应 `listing-batch-operations` skill。
+
+1. 产品原数据：https://help.shopify.com/zh-CN/manual/custom-data/features![[Pasted image 20261126135149.png]]
+2. ![[Pasted image 20261126135158.png]]
+3. 跨店复制和批量修改属性页。跨店复制时值是 A 店铺的条目 ID，到 B 店铺会写入失败。这个放到之后做复制和批量适配时一起处理。
+4. 添加原数据颜色弹窗界面优化
+5. 批量操作：`BatchOperate.cshtml` 和 `batch-stock-price.js` 里没有 Shopify 分支。多仓库存选择、刷新仓库、预售平台列表目前只认 Shopee、Lazada、TikTok，Shopify 多 location 店铺批量改库存可能走不通。这部分对应 `listing-batch-operations` skill。
 - 销售渠道:固定枚举，仅两项：在线商店、POS；原型默认选中「在线商店」
 
 
