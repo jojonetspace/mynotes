@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 工作台</title>
+    <link rel="stylesheet" href="https://gweb.jushuitan.cn/css/common.css" />
+    <link rel="stylesheet" href="https://gweb.jushuitan.cn/css/base.css" />
+    <link rel="stylesheet" href="https://gweb.jushuitan.cn/css/iconfont/g/iconfont.css" />
+    <link rel="stylesheet" href="https://global-static.jushuitan.cn/jstUi2.0/lib/style.css" />
+    <style>
+        [v-cloak] { display: none; }
+        html, body { height: 100%; margin: 0; }
+        #app { height: 100vh; display: flex; flex-direction: column; background: #f5f6fa; }
+
+        /* 顶部栏 */
+        .top-bar {
+            height: 52px; background: #1f2330; color: #fff; display: flex; align-items: center;
+            padding: 0 20px; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.15); z-index: 10;
+        }
+        .top-bar .logo { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .top-bar .logo .dot { width: 22px; height: 22px; border-radius: 6px;
+            background: linear-gradient(135deg,#0094ff,#8b5cff); display: inline-flex; align-items: center;
+            justify-content: center; font-size: 13px; }
+        .top-bar .spacer { flex: 1; }
+        .top-bar .credit { font-size: 13px; color: #c7ccda; margin-right: 16px; }
+        .top-bar .credit b { color: #ffd34e; }
+
+        /* 主体 */
+        .main-body { flex: 1; display: flex; overflow: hidden; }
+
+        /* 左侧导航 */
+        .side-nav { width: 200px; background: #fff; flex-shrink: 0; border-right: 1px solid #eceef2;
+            padding: 12px 0; overflow-y: auto; }
+        .side-nav .nav-group-title { font-size: 12px; color: #9aa0ad; padding: 10px 20px 6px; }
+        .side-nav .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+            cursor: pointer; font-size: 14px; color: #3a3f4b; border-left: 3px solid transparent; }
+        .side-nav .nav-item:hover { background: #f3f8ff; }
+        .side-nav .nav-item.active { background: #eaf4ff; color: #0094ff; border-left-color: #0094ff; font-weight: 600; }
+        .side-nav .nav-item i { font-size: 16px; }
+
+        /* 新对话与历史对话 */
+        .new-chat-btn { margin: 14px 16px 6px; padding: 10px 12px; display: flex; align-items: center; justify-content: center;
+            gap: 8px; border: 1px solid #b9d9fb; border-radius: 8px; background: #f2f8ff; color: #0f7be8;
+            font-size: 14px; cursor: pointer; transition: .15s; }
+        .new-chat-btn:hover { background: #e6f2ff; border-color: #7fbcf7; }
+        .new-chat-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .history-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 8px;
+            color: #6b7280; font-size: 13px; cursor: pointer; user-select: none; }
+        .history-head .arrow { color: #9aa0ad; font-size: 11px; transition: transform .15s; }
+        .history-head .arrow.collapsed { transform: rotate(180deg); }
+        .history-item { display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; padding: 8px 10px;
+            border-radius: 8px; background: #f5f6f8; cursor: pointer; border: 1px solid transparent; }
+        .history-item:hover { background: #eef5ff; }
+        .history-item.active { background: #eaf4ff; border-color: #b9d9fb; }
+        .history-tag { flex-shrink: 0; padding: 2px 7px; border-radius: 5px; background: #e4e7ec;
+            color: #4b5563; font-size: 12px; }
+        .history-tag.data { background: #e6f4ff; color: #0094ff; }
+        .history-title { min-width: 0; flex: 1; color: #374151; font-size: 13px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-empty { margin: 0 20px; color: #b3b8c4; font-size: 12px; }
+
+        /* 内容区 */
+        .content { flex: 1; overflow-y: auto; padding: 20px; }
+        .page-title { font-size: 20px; font-weight: 600; color: #1f2330; margin: 0 0 4px; }
+        .page-sub { font-size: 13px; color: #9aa0ad; margin-bottom: 18px; }
+
+        .section-head { font-size: 15px; font-weight: 600; color: #1f2330; margin: 26px 0 14px;
+            display: flex; align-items: center; gap: 8px; }
+        .section-head .bar { width: 4px; height: 15px; background: #0094ff; border-radius: 2px; }
+
+        /* 生成器双栏布局 */
+        .gen-layout { display: flex; gap: 16px; height: 100%; }
+        .gen-panel { width: 340px; flex-shrink: 0; background: #fff; border-radius: 12px; padding: 18px;
+            border: 1px solid #eceef2; overflow-y: auto; }
+        .gen-result { flex: 1; background: #fff; border-radius: 12px; padding: 18px; border: 1px solid #eceef2;
+            overflow-y: auto; }
+        .form-label { font-size: 13px; color: #3a3f4b; font-weight: 600; margin: 16px 0 8px; display: block; }
+        .form-label:first-child { margin-top: 0; }
+        .prompt-box { width: 100%; box-sizing: border-box; min-height: 90px; border: 1px solid #dcdfe6;
+            border-radius: 8px; padding: 10px; font-size: 13px; resize: vertical; outline: none; font-family: inherit; }
+        .prompt-box:focus { border-color: #0094ff; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { font-size: 12px; padding: 5px 12px; border-radius: 16px; background: #f1f3f7; color: #5a6072;
+            cursor: pointer; border: 1px solid transparent; }
+        .chip:hover { background: #eaf4ff; color: #0094ff; }
+        .chip.on { background: #eaf4ff; color: #0094ff; border-color: #0094ff; font-weight: 600; }
+
+        /* 结果网格 */
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+        .result-card { border-radius: 10px; overflow: hidden; border: 1px solid #eceef2; background: #fafbfc;
+            position: relative; }
+        .result-card img { width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover; background: #e9ecf2; }
+        .empty-hint { color: #b3b8c4; text-align: center; padding: 60px 0; font-size: 14px; }
+        .empty-hint i { font-size: 48px; display: block; margin-bottom: 12px; color: #d8dce4; }
+
+        /* AI图片 功能入口 */
+        .back-link { font-size: 13px; color: #0094ff; cursor: pointer; display: inline-block; margin-bottom: 10px; }
+        .img-hub { max-width: 1120px; margin: 0 auto; }
+        .img-hub-banner { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 14px;
+            background: linear-gradient(135deg,#eaf4ff 0%,#f7fbff 60%,#fff 100%); border: 1px solid #e3effc; }
+        .img-hub-robot { width: 58px; height: 58px; border-radius: 14px; background: #fff; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,148,255,.12); }
+        .img-hub-robot svg { width: 50px; height: 50px; }
+        .img-hub-text { flex: 1; min-width: 0; }
+        .img-hub-title { font-size: 19px; font-weight: 700; color: #1f2330; }
+        .img-hub-sub { margin-top: 4px; font-size: 13px; color: #6b7280; }
+        .img-hub-help { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; color: #4b5563; font-size: 17px; cursor: pointer; }
+        .img-hub-help:hover { background: #fff; color: #0094ff; }
+        .img-group { margin-top: 20px; }
+        .img-group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+            font-size: 14px; font-weight: 600; color: #1f2330; }
+        .img-group-icon { width: 22px; height: 22px; border-radius: 6px; background: #eaf4ff; color: #0094ff;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+        .img-tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .img-tool { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 10px; cursor: pointer;
+            background: #f4f5f8; border: 1px solid transparent; transition: .15s; position: relative; }
+        .img-tool:hover { transform: translateY(-2px); background: #fff; border-color: #b9d9fb;
+            box-shadow: 0 6px 18px rgba(0,148,255,.1); }
+        .img-tool-icon { width: 36px; height: 36px; border-radius: 9px; background: #e8efff; color: #0094ff;
+            display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+        .img-tool-main { min-width: 0; flex: 1; }
+        .img-tool-name { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #1f2330; }
+        .img-tool-desc { margin-top: 4px; font-size: 12px; color: #8b929f; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; }
+        .img-tool-arrow { align-self: flex-end; color: #9aa0ad; font-size: 12px; }
+        .img-tool:hover .img-tool-arrow { color: #0094ff; }
+
+        /* AI图片 图片翻译 */
+        .tr-page { height: calc(100% + 40px); display: flex; flex-direction: column; margin: -20px; background: #fff; min-height: 0; }
+        .tr-top { position: relative; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; flex-shrink: 0;
+            border-bottom: 1px solid #eceef2; background: #fff; border-top: 2px solid #0094ff; }
+        .tr-mode { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+            background: #f1f3f7; color: #374151; font-size: 12px; cursor: pointer; user-select: none; }
+        .tr-mode:hover { background: #eaf4ff; color: #0094ff; }
+        .tr-mode-arrow { font-style: normal; font-size: 12px; line-height: 1; transition: transform .15s; }
+        .tr-mode-arrow.open { transform: rotate(180deg); }
+        .tr-mask { position: fixed; inset: 0; z-index: 20; }
+        .tr-menu { position: absolute; top: 40px; left: 46px; z-index: 21; min-width: 128px; padding: 6px;
+            background: #fff; border-radius: 8px; box-shadow: 0 6px 22px rgba(31,35,48,.16); }
+        .tr-menu-item { padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #374151; cursor: pointer; }
+        .tr-menu-item:hover { background: #f5f6fa; }
+        .tr-menu-item.on { background: #eaf4ff; color: #0094ff; font-weight: 600; }
+        .tr-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tr-opt { padding: 4px 10px; border-radius: 14px; background: #f1f3f7; color: #5a6072; font-size: 12px;
+            cursor: pointer; border: 1px solid transparent; }
+        .tr-opt:hover { color: #0094ff; background: #eaf4ff; }
+        .tr-opt.on { background: #eaf4ff; color: #0094ff; border-color: #0094ff; font-weight: 600; }
+        .pub-attr-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .pub-attr-k { width: 80px; color: #1f2330; }
+        .rm-link { color: #0094ff; cursor: pointer; }
+        .pub-editor { white-space: pre-wrap; }
+        .ai-kw { box-sizing: border-box; width: 100%; min-height: 140px; padding: 8px 10px; border: 1px solid #dcdfe6; border-radius: 4px;
+            font-size: 13px; line-height: 1.7; color: #1f2330; outline: none; }
+        .ai-kw:focus { border-color: #0094ff; }
+        .ai-kw-hint { color: #0094ff; }
+        .ai-foot { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .pub-foot .spacer { flex: 1; }
+        .pub-page { position: fixed; inset: 0; z-index: 500; background: #fff; display: flex; flex-direction: column; border-top: 2px solid #4caf50; }
+        .pub-head { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 16px; font-weight: 600; font-size: 13px; border-bottom: 1px solid #eceef2; flex-shrink: 0; }
+        .pub-body { flex: 1; display: flex; min-height: 0; }
+        .pub-left { width: 260px; flex-shrink: 0; padding: 10px; border-right: 1px solid #eceef2; overflow-y: auto; }
+        .pub-plf { margin-top: 12px; }
+        .pub-plf-head { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+        .pub-sub { color: #9aa0ad; font-size: 12px; font-weight: 400; margin-left: 6px; }
+        .pub-shop { margin: 8px 0 0 6px; }
+        .pub-shop-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        .pub-item { display: flex; gap: 8px; padding: 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+        .pub-item.on { background: #eaf4ff; border-color: #b9d9fb; }
+        .pub-item img { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; background: #eee; }
+        .pub-item-title { font-size: 12px; color: #1f2330; max-width: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .pub-item-code { font-size: 12px; color: #4caf50; }
+        .pub-main { flex: 1; min-width: 0; overflow-y: auto; padding: 8px 28px 40px; }
+        .pub-sec { padding-top: 14px; }
+        .pub-sec-title { font-size: 14px; font-weight: 600; border-left: 3px solid #0094ff; padding-left: 8px; margin-bottom: 14px; }
+        .pub-field { margin-bottom: 16px; }
+        .pub-field > label { display: block; font-size: 12px; color: #4b5563; margin-bottom: 6px; }
+        .pub-tag { display: inline-block; padding: 1px 8px; border-radius: 3px; background: #19b4b4; color: #fff; font-size: 12px; }
+        .pub-attr { background: #f0f0f0; border-radius: 4px; padding: 22px 20px; font-size: 12px; color: #4b5563; }
+        .pub-imgs { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pub-img { position: relative; width: 84px; height: 84px; border: 1px solid #eceef2; background: #fafbfc; }
+        .pub-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pub-img .rm { position: absolute; right: 0; top: 0; width: 16px; height: 16px; line-height: 16px; text-align: center; background: rgba(0,0,0,.5); color: #fff; font-size: 12px; cursor: pointer; }
+        .pub-add { display: flex; align-items: center; justify-content: center; font-size: 22px; color: #9aa0ad; cursor: pointer; }
+        .pub-editor { border: 1px solid #eceef2; border-radius: 4px; height: 160px; padding: 10px 16px; font-size: 12px; color: #4b5563; }
+        .pub-anchor { padding-top: 14px; }
+        .pub-foot { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-top: 1px solid #eceef2; flex-shrink: 0; font-size: 12px; }
+        .pub-foot-info { color: #4caf50; font-weight: 600; }
+        .shop-wrap { display: flex; gap: 16px; height: 100%; }
+        .shop-main { flex: 1; min-width: 0; overflow-y: auto; }
+        .shop-search { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+        .shop-group-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #f5f6f8; font-size: 13px; }
+        .shop-plf { width: 20px; height: 20px; border-radius: 4px; color: #fff; font-size: 12px; text-align: center; line-height: 20px; }
+        .shop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; padding: 12px 10px 18px; font-size: 13px; }
+        .shop-anchor { width: 90px; flex-shrink: 0; border-left: 1px solid #eceef2; padding-left: 16px; }
+        .shop-anchor-item { font-size: 13px; color: #4b5563; padding: 8px 0; cursor: pointer; }
+        .shop-anchor-item.on, .shop-anchor-item:hover { color: #0094ff; font-weight: 600; }
+        .shop-foot { display: flex; align-items: center; gap: 10px; width: 100%; font-size: 13px; }
+        .shop-foot-tip { color: #9aa0ad; font-size: 12px; }
+        .rec-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .rec-group { border: 1px solid #eceef2; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+        .rec-group-head { display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 600; color: #1f2330; margin-bottom: 12px; }
+        .rec-time { font-weight: 400; color: #6b7280; }
+        .rec-imgs { display: flex; flex-wrap: wrap; gap: 12px; }
+        .rec-img { position: relative; width: 166px; height: 166px; border: 2px solid #eceef2; cursor: pointer; overflow: hidden; background: #f5f6fa; }
+        .rec-img.on { border-color: #0094ff; }
+        .rec-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .rec-img-check { position: absolute; right: 0; top: 0; width: 20px; height: 20px; background: #0094ff; color: #fff; text-align: center; line-height: 20px; font-size: 12px; }
+        .tr-actions { display: flex; align-items: center; gap: 8px; margin-left: 4px; }
+        .tr-back { cursor: pointer; font-size: 18px; color: #4b5563; }
+        .tr-back:hover { color: #0094ff; }
+        .tr-tag { padding: 3px 10px; border-radius: 6px; background: #f1f3f7; color: #4b5563; font-size: 12px; }
+        .tr-credit { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #374151;
+            padding: 3px 10px; border-radius: 12px; background: #f1f3f7; }
+        .tr-credit-dot { width: 12px; height: 12px; border-radius: 50%; background: #0094ff; display: inline-block; }
+        .tr-body { flex: 1; display: flex; min-height: 0; }
+        .tr-left { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; padding: 14px 16px 12px;
+            overflow-y: auto; border-right: 1px solid #eceef2; background: #fff; }
+        .tr-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+            font-size: 12px; font-weight: 600; color: #1f2330; }
+        .tr-count { font-weight: 400; color: #9aa0ad; margin-left: 6px; margin-right: auto; }
+        .tr-link { color: #0094ff; font-size: 12px; font-weight: 400; cursor: pointer; }
+        .tr-link:hover { opacity: .75; }
+        .tr-upload-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tr-upload-btn { position: relative; width: 64px; height: 64px; box-sizing: border-box; border: 1px dashed #b8c4d6; border-radius: 4px;
+            background: #f8fafc; cursor: pointer; }
+        .tr-upload-btn::before, .tr-upload-btn::after { content: ''; position: absolute; left: 50%; top: 50%; background: #8896a8;
+            transform: translate(-50%, -50%); }
+        .tr-upload-btn::before { width: 20px; height: 2px; }
+        .tr-upload-btn::after { width: 2px; height: 20px; }
+        .tr-upload-btn:hover { border-color: #0094ff; }
+        .tr-upload-btn:hover::before, .tr-upload-btn:hover::after { background: #0094ff; }
+        .tr-thumb { position: relative; width: 64px; height: 64px; border-radius: 4px; overflow: hidden; border: 1px solid #eceef2; }
+        .tr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .tr-thumb .rm { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; border-radius: 50%;
+            background: rgba(0,0,0,.55); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .tr-textarea { width: 100%; box-sizing: border-box; height: 170px; resize: none; padding: 10px; border: 1px solid #dcdfe6;
+            border-radius: 8px; font: inherit; font-size: 12px; line-height: 1.7; outline: none; }
+        .tr-textarea:focus { border-color: #0094ff; }
+        /* 生图要求：textarea 文字透明，下层同步渲染文本，使【】内提示词显示为蓝色 */
+        .tr-prompt-wrap { position: relative; }
+        .tr-prompt-wrap .tr-textarea { position: relative; background: transparent; color: transparent; caret-color: #1f2329; z-index: 1; }
+        .tr-prompt-wrap .tr-textarea::placeholder { color: #9aa0ad; }
+        .tr-prompt-mirror { position: absolute; inset: 0; box-sizing: border-box; padding: 11px; border: 1px solid transparent;
+            font: inherit; font-size: 12px; line-height: 1.7; color: #1f2329; white-space: pre-wrap; word-break: break-word;
+            overflow: hidden; border-radius: 8px; pointer-events: none; }
+        .tr-prompt-mirror .ph { color: #0094ff; }
+        /* 万能生图：右侧空状态 */
+        .gn-empty { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 300px; }
+        .gn-orb { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #c6ccd8; background: #fff;
+            box-shadow: 0 0 0 6px #f5f6fa; }
+        .gn-orb::before, .gn-orb::after { content: ''; position: absolute; left: -22px; top: 8px; width: 82px; height: 22px;
+            border: 1px dashed #c6ccd8; border-radius: 50%; transform: rotate(35deg); }
+        .gn-orb::after { transform: rotate(-35deg); }
+        /* 选择模版弹窗 */
+        .tpl-mask { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
+        .tpl-dialog { width: 720px; max-width: 92vw; max-height: 80vh; display: flex; flex-direction: column; background: #fff;
+            border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .tpl-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; font-size: 15px;
+            font-weight: 600; color: #1f2330; border-bottom: 1px solid #eceef2; }
+        .tpl-close { font-style: normal; font-size: 20px; color: #9aa0ad; cursor: pointer; line-height: 1; }
+        .tpl-close:hover { color: #0094ff; }
+        .tpl-cols { display: flex; min-height: 0; flex: 1; }
+        .tpl-col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px 18px; overflow: hidden; }
+        .tpl-col + .tpl-col { border-left: 1px solid #eceef2; }
+        .tpl-col-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+            font-size: 13px; font-weight: 600; color: #1f2330; }
+        .tpl-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 240px; }
+        .tpl-item { padding: 10px 12px; border: 1px solid #eceef2; border-radius: 8px; cursor: pointer; }
+        .tpl-item:hover { border-color: #0094ff; background: #f5faff; }
+        .tpl-item-title { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: #1f2330; }
+        .tpl-item-text { margin-top: 4px; font-size: 12px; line-height: 1.6; color: #6b7280; }
+        .tpl-del { font-size: 12px; font-weight: 400; color: #ff4d4f; }
+        .tr-save { display: inline-flex; align-items: center; }
+        .tpl-empty { padding: 40px 0; text-align: center; font-size: 12px; color: #9aa0ad; }
+        /* AI视频：视频生成 */
+        .vd-footer { justify-content: flex-start; }
+        .vd-model-wrap { position: relative; margin-right: auto; }
+        .vd-model { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #e3e6ee; border-radius: 6px;
+            background: #fff; cursor: pointer; user-select: none; }
+        .vd-model:hover { border-color: #0094ff; }
+        .vd-model-name { font-size: 12px; font-weight: 600; color: #1f2330; display: flex; align-items: center; gap: 6px; }
+        .vd-model-desc { margin-top: 2px; font-size: 11px; color: #8b929f; font-weight: 400; }
+        .vd-tag { padding: 0 6px; border-radius: 4px; background: #00a684; color: #fff; font-size: 10px; font-weight: 600; }
+        .vd-model-menu { position: absolute; left: 0; bottom: 36px; z-index: 21; min-width: 220px; padding: 6px; background: #fff;
+            border-radius: 8px; box-shadow: 0 6px 22px rgba(31,35,48,.16); }
+        .vd-model-item { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+        .vd-model-item:hover { background: #f5f6fa; }
+        .vd-model-item.on { background: #eaf4ff; }
+        .vd-upload { position: relative; height: 96px; border: 1px dashed #c6ccd8; border-radius: 8px; background: #fafbfc;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px;
+            color: #6b7280; cursor: pointer; }
+        .vd-upload:hover { border-color: #0094ff; color: #0094ff; }
+        .vd-upload-icon { font-size: 18px; }
+        .vd-upload.has { border-style: solid; border-color: #eceef2; cursor: default; background: #f5f6fa; }
+        .vd-upload.has img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .vd-upload .rm { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%;
+            background: rgba(0,0,0,.55); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .vd-textarea { height: 130px; }
+        .vd-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .vd-settings label { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px;
+            background: #f5f6fa; border-radius: 6px; font-size: 12px; color: #6b7280; }
+        .vd-settings select { border: none; background: transparent; font-size: 12px; color: #1f2330; outline: none; cursor: pointer; }
+        .vd-loading { display: flex; flex-direction: column; align-items: center; gap: 24px; font-size: 12px; color: #8b929f; margin: auto; }
+        .vd-result { width: min(420px, 90%); }
+        .vd-cover { position: relative; width: 100%; max-height: 520px; border-radius: 10px; overflow: hidden; background: #000; }
+        .vd-cover img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .92; }
+        .vd-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+            background: rgba(0,0,0,.5); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+        .vd-meta { margin-top: 8px; font-size: 12px; color: #6b7280; text-align: center; }
+        /* 商品印花 */
+        .pr-card { display: flex; align-items: center; gap: 16px; padding: 12px; background: #f5f6fa; border-radius: 8px; }
+        .pr-big { width: 64px; height: 64px; flex-shrink: 0; background: #fff; }
+        .pr-tip { font-size: 12px; line-height: 1.7; color: #9aa0ad; }
+        .pr-req { color: #ff4d4f; font-style: normal; margin-right: 2px; }
+        .pr-select { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid #dcdfe6; border-radius: 6px;
+            font-size: 12px; color: #374151; background: #fff; outline: none; }
+        .pr-select:focus { border-color: #0094ff; }
+        /* 商品营销图 */
+        .mk-uploads { display: flex; gap: 12px; }
+        .mk-up { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .mk-btn, .mk-thumb { width: 64px; height: 64px; }
+        .mk-up-text { font-size: 11px; color: #6b7280; }
+        .mk-input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #0094ff; border-radius: 6px;
+            font-size: 12px; outline: none; }
+        /* 背景替换 */
+        .sc-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; }
+        .sc-key { width: 56px; font-weight: 600; color: #1f2330; flex-shrink: 0; }
+        .sc-select { padding: 4px 8px; border: 1px solid #0094ff; border-radius: 6px; font-size: 12px; color: #374151;
+            background: #fff; outline: none; }
+        .sc-tabs { margin-bottom: 0; }
+        .sc-upload { width: 72px; height: 72px; border: 1px dashed #c6ccd8; border-radius: 8px; background: #fafbfc;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            font-size: 11px; color: #6b7280; cursor: pointer; text-align: center; }
+        .sc-upload:hover { border-color: #0094ff; color: #0094ff; }
+        .sc-bg { width: 72px; height: 72px; }
+        .sc-tpls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .sc-tpl { aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; }
+        .sc-tpl img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .sc-tpl.on { border-color: #0094ff; }
+        .tr-demo-item .sc-inset { position: absolute; top: 8px; right: 8px; width: 72px; height: 72px;
+            border: 2px solid #0094ff; border-radius: 6px; background: #fff; }
+        /* 智能消除 */
+        .er-checks { display: flex; flex-direction: column; gap: 10px; }
+        .er-check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #374151; cursor: pointer; }
+        .er-check input { width: 14px; height: 14px; margin: 0; accent-color: #0094ff; cursor: pointer; }
+        .er-retry { margin-top: 12px; color: #6b7280; }
+        .er-extra { height: 90px; }
+        .er-stage-sub { margin: -6px 0 14px; font-size: 12px; color: #8b929f; text-align: center; }
+        .tr-hint { margin-top: 6px; font-size: 11px; color: #9aa0ad; }
+        .tr-hint span { color: #0094ff; }
+        .tr-textarea-foot { display: flex; align-items: center; gap: 12px; margin: 8px 0 6px; }
+        .tr-num { margin-left: auto; font-size: 11px; color: #9aa0ad; }
+        .tr-switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px;
+            font-size: 12px; color: #374151; }
+        .tr-seg { display: flex; border: 1px solid #dcdfe6; border-radius: 8px; overflow: hidden; }
+        .tr-seg span { flex: 1; text-align: center; padding: 6px 0; font-size: 12px; color: #4b5563; cursor: pointer; background: #fff; }
+        .tr-seg span + span { border-left: 1px solid #dcdfe6; }
+        .tr-seg span.on { background: #eaf4ff; color: #0094ff; font-weight: 600; }
+        .tr-size-row { display: flex; align-items: center; gap: 10px; }
+        .tr-size-box { padding: 4px 10px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 12px; color: #4b5563; }
+        .tr-size-text { font-size: 12px; color: #6b7280; margin-left: auto; }
+        .tr-size-wrap { position: relative; margin-bottom: 12px; }
+        .tr-size-sel { padding: 6px 10px; border: 1px solid #dcdfe6; border-radius: 8px; cursor: pointer; background: #fff; }
+        .tr-size-sel:hover { border-color: #0094ff; }
+        .tr-size-box-text { font-size: 12px; color: #374151; }
+        .tr-ratio-icon { display: inline-block; flex-shrink: 0; border: 1.5px solid #8b929f; border-radius: 2px; box-sizing: border-box; }
+        .tr-size-menu { position: absolute; left: 0; right: 0; bottom: 38px; z-index: 21; max-height: 240px; overflow-y: auto;
+            padding: 6px; background: #fff; border-radius: 8px; box-shadow: 0 6px 22px rgba(31,35,48,.16); }
+        .tr-size-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+        .tr-size-item:hover { background: #f5f6fa; }
+        .tr-size-item.on { background: #eaf4ff; }
+        .tr-size-item.on .tr-ratio-icon { border-color: #0094ff; }
+        .tr-spacer { flex: 1; min-height: 14px; }
+        .tr-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px;
+            border-top: 1px solid #f0f2f5; }
+        .tr-model { font-size: 11px; color: #6b7280; }
+        .tr-right { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #f5f6fa; }
+        .tr-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; overflow-y: auto; }
+        .tr-stage-title { font-size: 15px; font-weight: 600; color: #1f2330; margin-bottom: 14px; }
+        .tr-demo { display: flex; gap: 10px; padding: 12px; background: #fff; border-radius: 4px; }
+        .tr-demo-item, .tr-result > img { position: relative; }
+        .tr-demo-item img { width: 280px; height: 280px; object-fit: cover; display: block; }
+        .tr-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: min(860px, 100%); }
+        .tr-result { position: relative; display: grid; grid-template-columns: 1fr; gap: 6px; padding: 8px;
+            background: #fff; border-radius: 6px; }
+        .tr-result img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+        .tr-tools { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; padding: 4px 6px;
+            border-radius: 16px; background: rgba(31,35,48,.62); opacity: 0; transition: opacity .15s; }
+        .tr-result:hover .tr-tools { opacity: 1; }
+        .tr-tool { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; cursor: pointer; }
+        .tr-tool:hover { background: #0094ff; }
+        .tr-tool svg { width: 16px; height: 16px; }
+        .tr-optimizing { position: absolute; inset: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+            background: rgba(255,255,255,.78); font-size: 12px; color: #4b5563; }
+        .opt-preview { width: 180px; height: 180px; margin: 0 auto; border: 1px solid #eceef2; background: #fafbfc; }
+        .opt-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .tr-select-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 12px; }
+        .tr-result { cursor: pointer; border: 2px solid transparent; }
+        .tr-result.picked { border-color: #0094ff; }
+        .tr-pick { position: absolute; right: 12px; top: 12px; width: 20px; height: 20px; border: 1px solid #c9ced8; border-radius: 4px;
+            background: rgba(255,255,255,.9); color: #fff; text-align: center; line-height: 18px; font-size: 13px; }
+        .tr-result.picked .tr-pick { background: #0094ff; border-color: #0094ff; }
+        .tr-badge { position: absolute; left: 8px; top: 8px; padding: 1px 7px; border-radius: 4px; font-size: 10px;
+            color: #fff; background: rgba(31,35,48,.6); }
+        .tr-badge.after { background: #0094ff; }
+        .tr-demo-item .tr-badge { left: 6px; top: 6px; }
+        .tr-result img + .tr-badge { position: absolute; }
+        .tr-disclaimer { padding: 10px 20px; text-align: center; color: #8b929f; font-size: 11px; flex-shrink: 0; }
+
+        /* 加载态 */
+        .gen-loading { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+        .skeleton { aspect-ratio: 1/1; border-radius: 10px;
+            background: linear-gradient(90deg,#eef0f4 25%,#f6f7fa 37%,#eef0f4 63%);
+            background-size: 400% 100%; animation: sk 1.2s infinite; }
+        @keyframes sk { 0%{background-position:100% 0} 100%{background-position:0 0} }
+
+        /* AI 能力导航图标 */
+        .nav-symbol { width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+        .nav-symbol.analysis { background: linear-gradient(135deg,#0094ff,#4db8ff); }
+        .nav-symbol.service { background: linear-gradient(135deg,#0094ff,#4db8ff); }
+        .nav-symbol.mcp { background: linear-gradient(135deg,#ff8a3c,#ffb657); }
+        .nav-symbol.image { background: linear-gradient(135deg,#0094ff,#4db8ff); }
+        .nav-symbol.image svg { width: 12px; height: 12px; display: block; }
+
+        /* AI 数据分析 */
+        .analysis-page { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .analysis-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+        .analysis-shell { max-width: 1040px; margin: 0 auto; }
+        .analysis-hero { padding: 26px 0 12px; text-align: center; }
+        .analysis-composer-wrap { flex-shrink: 0; padding-top: 14px; position: relative; z-index: 3;
+            background: linear-gradient(180deg,rgba(245,246,250,0),#f5f6fa 18%); }
+        .ai-heading { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px;
+            font-size: 22px; font-weight: 700; color: #1f2330; }
+        .ai-mark { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 15px; font-weight: 700;
+            background: linear-gradient(135deg,#0094ff,#4db8ff); box-shadow: 0 6px 16px rgba(0,148,255,.25); }
+        .analysis-question { background: #fff; border: 1px solid #dfe4ef; border-radius: 14px; padding: 14px;
+            box-shadow: 0 8px 26px rgba(31,35,48,.09); text-align: left; }
+        .analysis-question textarea { width: 100%; min-height: 62px; resize: none; border: 0; outline: none;
+            box-sizing: border-box; padding: 3px 5px; font: inherit; font-size: 14px; color: #303643; }
+        .analysis-actions { display: flex; align-items: center; gap: 8px; border-top: 1px solid #f0f2f6; padding-top: 11px; }
+        .analysis-actions .action-pill { padding: 5px 10px; border-radius: 14px; background: #f5f6fa;
+            color: #6c7382; font-size: 12px; cursor: pointer; }
+        .analysis-actions .action-pill:hover { color: #0094ff; background: #eaf4ff; }
+        .analysis-actions .send-analysis { margin-left: auto; width: 34px; height: 34px; border-radius: 50%;
+            border: 0; color: #fff; background: #0094ff; cursor: pointer; font-size: 16px; }
+        .analysis-actions .send-analysis:disabled { cursor: wait; opacity: .65; }
+        .analysis-question:focus-within { border-color: #0094ff; }
+        .analysis-actions .model-select { height: 26px; padding: 0 8px; border: 0; border-radius: 14px; outline: none;
+            background: #f5f6fa; color: #6c7382; font-size: 12px; cursor: pointer; }
+        .analysis-actions .model-select:hover { color: #0094ff; background: #eaf4ff; }
+        .analysis-actions .transfer-pill { color: #0094ff; background: #eaf4ff; }
+        .analysis-actions .transfer-pill:hover { color: #fff; background: #0094ff; }
+        .analysis-note { margin-top: 8px; color: #b0b5c0; font-size: 11px; text-align: center; }
+        .analysis-presets-title { margin: 18px 0 10px; color: #8a91a0; font-size: 12px; }
+        .analysis-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .analysis-preset { min-height: 62px; padding: 12px 13px; border-radius: 8px; cursor: pointer;
+            border: 1px solid transparent; transition: .15s; text-align: left; }
+        .analysis-preset:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(31,35,48,.07); }
+        .analysis-preset:nth-child(4n+1) { background: #eff4ff; color: #4664cb; }
+        .analysis-preset:nth-child(4n+2) { background: #eefaf8; color: #158f7d; }
+        .analysis-preset:nth-child(4n+3) { background: #f5f1ff; color: #7655be; }
+        .analysis-preset:nth-child(4n+4) { background: #fff6eb; color: #c87921; }
+        .analysis-preset .ap-title { font-size: 13px; font-weight: 600; margin-bottom: 5px; display: flex;
+            justify-content: space-between; }
+        .analysis-preset .ap-desc { font-size: 11px; color: #89909d; line-height: 1.45; }
+        .analysis-result { background: #fff; border: 1px solid #eceef2; border-radius: 12px; padding: 18px;
+            margin-top: 20px; text-align: left; }
+        .analysis-kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin: 14px 0; }
+        .analysis-kpi { padding: 14px; background: #f8f9fc; border-radius: 9px; }
+        .analysis-kpi .ak-label { font-size: 11px; color: #9299a7; margin-bottom: 6px; }
+        .analysis-kpi .ak-value { font-size: 21px; font-weight: 700; color: #273046; }
+        .analysis-kpi .ak-trend { margin-left: 5px; color: #1dc488; font-size: 11px; }
+        .analysis-detail { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+        .chart-card, .insight-card { border: 1px solid #edf0f4; border-radius: 10px; padding: 15px; }
+        .chart-title { font-size: 13px; font-weight: 600; color: #303643; margin-bottom: 15px; }
+        .bar-chart { height: 150px; display: flex; align-items: flex-end; gap: 12px; padding: 0 8px;
+            border-bottom: 1px solid #e6e9ef; }
+        .bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%;
+            justify-content: flex-end; color: #9aa0ad; font-size: 10px; }
+        .bar-item .bar-fill { width: 72%; min-height: 12px; border-radius: 5px 5px 0 0;
+            background: linear-gradient(180deg,#0094ff,#7cc8ff); }
+        .insight-item { display: flex; gap: 9px; padding: 9px 0; color: #596071; font-size: 12px;
+            line-height: 1.6; border-bottom: 1px solid #f1f2f5; }
+        .insight-item:last-child { border-bottom: 0; }
+        .insight-dot { width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: #eaf4ff;
+            color: #0094ff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+
+        /* 智能客服问答 */
+                .service-welcome { max-width: 560px; margin: -5px auto 22px; color: #8b929f;
+            font-size: 13px; line-height: 1.7; text-align: center; }
+        .faq-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+        .faq-card { min-height: 76px; padding: 13px 14px; border-radius: 9px; background: #fff;
+            border: 1px solid #e8ebf0; cursor: pointer; transition: .15s; }
+        .faq-card:hover { transform: translateY(-2px); border-color: #7fc6ff;
+            box-shadow: 0 5px 16px rgba(31,35,48,.07); }
+        .faq-card .faq-category { color: #0094ff; font-size: 10px; margin-bottom: 6px; }
+        .faq-card .faq-title { color: #333b4b; font-size: 13px; font-weight: 600; line-height: 1.45; }
+        .faq-card .faq-desc { color: #949ba8; font-size: 10px; line-height: 1.45; margin-top: 5px; }
+        .service-answer { margin-top: 18px; }
+        .chat-page .analysis-scroll { padding-top: 6px; }
+        .chat-empty { padding: 120px 0 40px; text-align: center; color: #b3b8c4; font-size: 14px; }
+        .service-question-bubble { margin: 0 0 12px auto; max-width: 72%; padding: 10px 14px; border-radius: 12px 4px 12px 12px;
+            color: #fff; background: #0094ff; font-size: 13px; line-height: 1.6; }
+        .service-answer-card { background: #fff; border: 1px solid #e8ebf0; border-radius: 12px; padding: 18px;
+            color: #505868; font-size: 13px; line-height: 1.75; }
+        .service-answer-head { display: flex; align-items: center; gap: 8px; color: #273046;
+            font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+        .service-answer-head .mini-ai { width: 24px; height: 24px; border-radius: 7px; display: inline-flex;
+            align-items: center; justify-content: center; color: #fff; font-size: 10px;
+            background: linear-gradient(135deg,#0094ff,#4db8ff); }
+        .service-steps { margin: 14px 0; padding: 0; list-style: none; }
+        .service-steps li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f2f5; }
+        .service-steps li:last-child { border-bottom: 0; }
+        .service-step-no { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: inline-flex;
+            align-items: center; justify-content: center; color: #0094ff; background: #eaf4ff; font-size: 11px; }
+        .service-path { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 10px 12px; border-radius: 8px; color: #1f6fb3; background: #eaf4ff; font-size: 12px; }
+                        
+        /* MCP 服务 */
+        .mcp-toolbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .mcp-stat-row { display: flex; gap: 10px; }
+        .mcp-stat { min-width: 112px; background: #fff; border: 1px solid #eceef2; border-radius: 9px; padding: 10px 13px; }
+        .mcp-stat span { color: #9aa0ad; font-size: 11px; }
+        .mcp-stat b { display: block; color: #2d3444; font-size: 19px; margin-top: 3px; }
+        .mcp-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(310px,1fr)); gap: 14px; }
+        .mcp-card { background: #fff; border: 1px solid #eceef2; border-radius: 12px; padding: 16px; transition: .15s; }
+        .mcp-card:hover { border-color: #c7def8; box-shadow: 0 5px 16px rgba(31,35,48,.06); }
+        .mcp-card-head { display: flex; align-items: flex-start; gap: 11px; }
+        .mcp-logo { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+        .mcp-name { font-size: 14px; font-weight: 600; color: #2d3444; margin: 1px 0 4px; }
+        .mcp-desc { font-size: 11px; color: #969daa; line-height: 1.5; }
+        .mcp-switch { margin-left: auto; }
+        .mcp-meta { display: flex; align-items: center; gap: 14px; margin: 14px 0 11px; color: #8b929f; font-size: 11px; }
+        .mcp-status { display: inline-flex; align-items: center; gap: 5px; }
+        .mcp-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #b8bdc7; }
+        .mcp-status.online { color: #159d70; }
+        .mcp-status.online::before { background: #1dc488; box-shadow: 0 0 0 3px #e0f8ee; }
+        .tool-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+        .tool-tag { padding: 4px 8px; border-radius: 5px; background: #f3f5f8; color: #626b7c; font-size: 10px; }
+        .mcp-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 13px;
+            padding-top: 11px; border-top: 1px solid #f0f2f5; }
+        .mcp-link { color: #168ff2; font-size: 11px; cursor: pointer; }
+        .mcp-test { padding: 5px 10px; border: 1px solid #dce1e8; border-radius: 6px; background: #fff;
+            color: #5d6574; font-size: 11px; cursor: pointer; }
+        .mcp-test:hover { color: #168ff2; border-color: #8cc7f4; }
+        .dialog-form { padding: 12px 18px 18px; }
+        .dialog-field { margin-bottom: 14px; }
+        .dialog-field label { display: block; margin-bottom: 6px; color: #596071; font-size: 12px; }
+
+        @media (max-width: 1150px) {
+            .img-tool-grid { grid-template-columns: repeat(2,1fr); }
+            .analysis-presets, .faq-grid { grid-template-columns: repeat(2,1fr); }
+        }
+
+        /* 上传区域 */
+        .uploader { border: 1.5px dashed #c6ccd8; border-radius: 10px; min-height: 120px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 6px; cursor: pointer; color: #9aa0ad; font-size: 13px; background: #fafbfc; transition: .15s; }
+        .uploader:hover { border-color: #0094ff; color: #0094ff; background: #f3f8ff; }
+        .uploader i { font-size: 30px; }
+        .uploader .up-tip { font-size: 11px; color: #b3b8c4; }
+        .upload-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .upload-thumb { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden;
+            border: 1px solid #eceef2; }
+        .upload-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .upload-thumb .rm { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+            background: rgba(0,0,0,0.55); color: #fff; font-size: 12px; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; line-height: 1; }
+        .upload-thumb .rm:hover { background: #ff4d4f; }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <!-- 顶部栏 -->
+    <div class="top-bar">
+        <div class="logo"><span class="dot">AI</span> AI 工作台</div>
+        <div class="spacer"></div>
+        <div class="credit">剩余算力 <b>{{ creditLeft.toLocaleString() }}</b> 点 · 累计消耗 <b style="color:#ff9b6b;">{{ creditUsed.toLocaleString() }}</b> 点</div>
+        <j-button size="small" v-on:click="toast('原型演示：充值入口')">充值</j-button>
+    </div>
+
+    <div class="main-body">
+        <!-- 左侧导航 -->
+        <div class="side-nav">
+            <div class="nav-group-title">AI 能力</div>
+            <div class="nav-item" :class="{active: view==='service' && activeHistoryId===null}" v-on:click="goView('service')">
+                <span class="nav-symbol service">客</span> 智能客服
+            </div>
+            <div class="nav-item" :class="{active: view==='analysis' && activeHistoryId===null}" v-on:click="goView('analysis')">
+                <span class="nav-symbol analysis">数</span> AI 数据分析
+            </div>
+            <div class="nav-item" :class="{active: view==='image' || view==='imageGen' || view==='imageTranslate' || view==='video'}" v-on:click="goView('image')">
+                <span class="nav-symbol image">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="3" width="12" height="10" rx="2" stroke="#fff" stroke-width="1.4"></rect>
+                        <circle cx="6" cy="6.5" r="1.1" fill="#fff"></circle>
+                        <path d="M3.5 12l3.1-3.2 2 1.9 1.6-1.6 2.3 2.9" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </span> AI图片
+            </div>
+            <div class="nav-item" :class="{active: view==='mcp'}" v-on:click="goView('mcp')">
+                <span class="nav-symbol mcp">M</span> MCP
+            </div>
+
+            <!-- 开启新对话 -->
+            <div class="new-chat-btn" v-on:click="startNewChat">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M13.5 8.5A5.5 5.5 0 1 1 8 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                    <path d="M12 1.5v3M10.5 3h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                    <path d="M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+                </svg>
+                开启新对话
+            </div>
+
+            <!-- 历史对话 -->
+            <div class="history-head" v-on:click="historyOpen=!historyOpen">
+                <span>历史对话</span>
+                <span class="arrow" :class="{collapsed: !historyOpen}">▲</span>
+            </div>
+            <div v-show="historyOpen">
+                <div class="history-item" :class="{active: activeHistoryId===item.id}" v-for="item in chatHistory" :key="item.id"
+                    :title="item.title" v-on:click="openHistory(item)">
+                    <span class="history-tag" :class="{data: item.tag==='数据'}">{{ item.tag }}</span>
+                    <span class="history-title">{{ item.title }}</span>
+                </div>
+                <div class="history-empty" v-if="!chatHistory.length">暂无历史对话</div>
+            </div>
+        </div>
+
+        <!-- 内容区 -->
+        <div class="content">
+
+            <!-- ============ AI 数据分析 ============ -->
+            <div v-if="view==='analysis'" class="analysis-page">
+                <div class="analysis-scroll">
+                    <h2 class="page-title">AI 数据分析</h2>
+                    <div class="page-sub">连接业务数据，用自然语言快速获得经营洞察</div>
+
+                    <div class="analysis-shell">
+                        <div class="analysis-hero">
+                            <div class="ai-heading"><span class="ai-mark">AI</span> AI 数据分析</div>
+                        </div>
+
+                        <div class="analysis-presets-title">你可以试试</div>
+                        <div class="analysis-presets">
+                            <div class="analysis-preset" v-for="item in analysisPresets" :key="item.title" v-on:click="useAnalysisPreset(item)">
+                                <div class="ap-title"><span>{{ item.title }}</span><span>→</span></div>
+                                <div class="ap-desc">{{ item.desc }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-composer-wrap">
+                    <div class="analysis-shell">
+                        <div class="analysis-question">
+                            <textarea v-model="analysis.question" placeholder="输入你想分析的问题，例如：对比最近 7 天各平台销售额，并找出增长最快的店铺"></textarea>
+                            <div class="analysis-actions">
+                                <span class="action-pill" v-on:click="uploadFile">📎 上传文件</span>
+                                <select class="model-select" v-model="selectedModel" title="切换模型">
+                                    <option v-for="m in modelOptions" :key="m" :value="m">{{ m }}</option>
+                                </select>
+                                <button class="send-analysis" :disabled="analysis.loading" v-on:click="runAnalysis()">↑</button>
+                            </div>
+                        </div>
+                        <div class="analysis-note">AI 生成内容仅供经营决策参考，请结合实际业务数据核验</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 智能客服 ============ -->
+            <div v-if="view==='service'" class="analysis-page service-page">
+                <div class="analysis-scroll">
+                    <h2 class="page-title">智能客服</h2>
+                    <div class="page-sub">查询系统功能与业务操作，AI 为你提供清晰的处理指引</div>
+
+                    <div class="analysis-shell">
+                        <div class="analysis-hero">
+                            <div class="ai-heading"><span class="ai-mark">AI</span> AI 智能客服</div>
+                            <div class="service-welcome">你可以直接描述遇到的问题，也可以从常见问题开始。AI 将结合产品知识库给出操作步骤和功能入口。</div>
+                        </div>
+
+                        <div class="analysis-presets-title">常见 FAQ</div>
+                        <div class="faq-grid">
+                            <div class="faq-card" v-for="faq in serviceFaqs" :key="faq.title" v-on:click="useServiceFaq(faq)">
+                                <div class="faq-category">{{ faq.category }}</div>
+                                <div class="faq-title">{{ faq.title }}</div>
+                                <div class="faq-desc">{{ faq.desc }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-composer-wrap">
+                    <div class="analysis-shell">
+                        <div class="analysis-question">
+                            <textarea v-model="service.question" placeholder="请输入你遇到的问题，例如：云分销业务怎么开启"></textarea>
+                            <div class="analysis-actions">
+                                <span class="action-pill transfer-pill" v-on:click="transferToHuman">☎ 转人工</span>
+                                <span class="action-pill" v-on:click="uploadFile">📎 上传文件</span>
+                                <select class="model-select" v-model="selectedModel" title="切换模型">
+                                    <option v-for="m in modelOptions" :key="m" :value="m">{{ m }}</option>
+                                </select>
+                                <button class="send-analysis" :disabled="service.loading" v-on:click="askService()">↑</button>
+                            </div>
+                        </div>
+                        <div class="analysis-note">AI 回答基于产品知识库生成，如仍未解决可提交问题反馈</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 历史对话 ============ -->
+            <div v-if="view==='chat'" class="analysis-page chat-page">
+                <div class="analysis-scroll">
+                    <div class="analysis-shell">
+                        <div class="chat-empty" v-if="chatType==='service' && !service.loading && !service.answer">
+                            输入问题，开始新的对话
+                        </div>
+                        <template v-if="chatType==='service'">
+                            <div class="service-answer" v-if="service.loading || service.answer">
+                                <div class="service-question-bubble">{{ service.lastQuestion }}</div>
+                                <div v-if="service.loading" class="service-answer-card">
+                                    <div class="empty-hint" style="padding:34px 0;">
+                                        <j-loading></j-loading>
+                                        <div style="margin-top:12px;">正在查询产品知识库…</div>
+                                    </div>
+                                </div>
+                                <div v-else class="service-answer-card">
+                                    <div class="service-answer-head"><span class="mini-ai">AI</span>{{ service.answerTitle }}</div>
+                                    <div>{{ service.answerText }}</div>
+                                    <ul class="service-steps">
+                                        <li v-for="(step,index) in service.steps" :key="step">
+                                            <span class="service-step-no">{{ index + 1 }}</span><span>{{ step }}</span>
+                                        </li>
+                                    </ul>
+                                    <div class="service-path">
+                                        <span><b>功能路径：</b>{{ service.path }}</span>
+                                        <j-button size="small" type="primary" v-on:click="toast('原型演示：打开 ' + service.path)">前往功能</j-button>
+                                    </div>
+                                </div>
+                            </div>
+    
+                        </template>
+                        <template v-if="chatType==='analysis'">
+                            <div class="service-question-bubble" v-if="analysis.lastQuestion">{{ analysis.lastQuestion }}</div>
+                            <div class="analysis-result" v-if="analysis.loading || analysis.result">
+                                <div v-if="analysis.loading" class="empty-hint" style="padding:42px 0;">
+                                    <j-loading></j-loading>
+                                    <div style="margin-top:12px;">正在理解问题并分析业务数据…</div>
+                                </div>
+                                <template v-else>
+                                    <div class="section-head" style="margin:0;"><span class="bar"></span>分析结果</div>
+                                                                    <div class="analysis-kpis">
+                                        <div class="analysis-kpi" v-for="kpi in analysisKpis" :key="kpi.label">
+                                            <div class="ak-label">{{ kpi.label }}</div>
+                                            <span class="ak-value">{{ kpi.value }}</span><span class="ak-trend">{{ kpi.trend }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="analysis-detail">
+                                        <div class="chart-card">
+                                            <div class="chart-title">近 7 天销售额趋势</div>
+                                            <div class="bar-chart">
+                                                <div class="bar-item" v-for="bar in analysisBars" :key="bar.label">
+                                                    <div class="bar-fill" :style="{height:bar.value+'%'}"></div>
+                                                    <span>{{ bar.label }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="insight-card">
+                                            <div class="chart-title">AI 经营洞察</div>
+                                            <div class="insight-item" v-for="(item,index) in analysisInsights" :key="item">
+                                                <span class="insight-dot">{{ index + 1 }}</span><span>{{ item }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+    
+                        </template>
+                    </div>
+                </div>
+
+                <div class="analysis-composer-wrap">
+                    <div class="analysis-shell">
+                        <div class="analysis-question">
+                            <textarea v-model="chatInput" :placeholder="chatType==='analysis' ? '继续提问，例如：按店铺拆分销售额' : '请输入你遇到的问题，例如：云分销业务怎么开启'"></textarea>
+                            <div class="analysis-actions">
+                                <span class="action-pill transfer-pill" v-if="chatType==='service'" v-on:click="transferToHuman">☎ 转人工</span>
+                                <span class="action-pill" v-on:click="uploadFile">📎 上传文件</span>
+                                <select class="model-select" v-model="selectedModel" title="切换模型">
+                                    <option v-for="m in modelOptions" :key="m" :value="m">{{ m }}</option>
+                                </select>
+                                <button class="send-analysis" :disabled="service.loading || analysis.loading" v-on:click="sendChat">↑</button>
+                            </div>
+                        </div>
+                        <div class="analysis-note">AI 生成内容仅供参考，请结合实际业务核验</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ MCP ============ -->
+            <div v-if="view==='mcp'">
+                <h2 class="page-title">MCP 连接中心</h2>
+                <div class="page-sub">管理 AI 可调用的业务服务、数据资源与工具权限</div>
+
+                <div class="mcp-toolbar">
+                    <div class="mcp-stat-row">
+                        <div class="mcp-stat"><span>服务总数</span><b>{{ mcpServers.length }}</b></div>
+                        <div class="mcp-stat"><span>已连接</span><b style="color:#1dc488;">{{ onlineMcpCount }}</b></div>
+                        <div class="mcp-stat"><span>可用工具</span><b style="color:#526dff;">{{ mcpToolCount }}</b></div>
+                    </div>
+                    <j-button type="primary" v-on:click="openMcpDialog">＋ 新增 MCP 服务</j-button>
+                </div>
+
+                <div class="mcp-grid">
+                    <div class="mcp-card" v-for="server in mcpServers" :key="server.id">
+                        <div class="mcp-card-head">
+                            <div class="mcp-logo" :style="{background:server.color}">{{ server.shortName }}</div>
+                            <div style="min-width:0;">
+                                <div class="mcp-name">{{ server.name }}</div>
+                                <div class="mcp-desc">{{ server.desc }}</div>
+                            </div>
+                            <div class="mcp-switch"><j-switch v-model="server.enabled"></j-switch></div>
+                        </div>
+                        <div class="mcp-meta">
+                            <span class="mcp-status" :class="{online:server.enabled}">{{ server.enabled ? '连接正常' : '已停用' }}</span>
+                            <span>{{ server.tools.length }} 个工具</span>
+                            <span>v{{ server.version }}</span>
+                        </div>
+                        <div class="tool-tags">
+                            <span class="tool-tag" v-for="tool in server.tools.slice(0, expandedMcpId===server.id ? server.tools.length : 3)" :key="tool">{{ tool }}</span>
+                            <span class="tool-tag" v-if="server.tools.length>3 && expandedMcpId!==server.id">+{{ server.tools.length-3 }}</span>
+                        </div>
+                        <div class="mcp-card-foot">
+                            <span class="mcp-link" v-on:click="toggleMcpTools(server)">{{ expandedMcpId===server.id ? '收起工具' : '查看全部工具' }}</span>
+                            <button class="mcp-test" v-on:click="testMcp(server)">{{ server.testing ? '测试中…' : '测试连接' }}</button>
+                        </div>
+                    </div>
+                </div>
+
+                <j-dialog ref="mcpDialog" title="新增 MCP 服务" style="width:520px;" draggable>
+                    <div class="dialog-form">
+                        <div class="dialog-field"><label>服务名称</label><j-input v-model="mcpForm.name" placeholder="例如：采购管理 MCP"></j-input></div>
+                        <div class="dialog-field"><label>服务地址</label><j-input v-model="mcpForm.url" placeholder="https://mcp.example.com/sse"></j-input></div>
+                        <div class="dialog-field"><label>认证令牌</label><j-input v-model="mcpForm.token" placeholder="输入访问令牌"></j-input></div>
+                        <div style="font-size:11px;color:#9aa0ad;line-height:1.6;">保存后将自动测试连接并读取服务提供的工具列表。本原型不会发送或保存真实令牌。</div>
+                    </div>
+                    <template #footer>
+                        <j-button v-on:click="$refs.mcpDialog.hide()">取消</j-button>
+                        <j-button type="primary" v-on:click="saveMcpServer">连接并保存</j-button>
+                    </template>
+                </j-dialog>
+            </div>
+
+            <!-- ============ AI图片：功能入口 ============ -->
+            <div v-if="view==='image'" class="img-hub">
+                <div class="img-hub-banner">
+                    <div class="img-hub-robot">
+                        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="mascotBody" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0" stop-color="#6cc4ff"></stop><stop offset="1" stop-color="#1e7df0"></stop>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="32" cy="60" rx="14" ry="2.6" fill="#0094ff" opacity=".15"></ellipse>
+                            <path d="M32 5c4 7 5 9 5 12 0 3-2 5-5 5s-5-2-5-5c0-3 1-5 5-12z" fill="#8fd3ff"></path>
+                            <path d="M32 12C21 12 15 21 15 32c0 5 1 8 3 11-2 3-1 8 3 11 3 2 6 1 8-1 2 1 4 1 6 0 2 2 5 3 8 1 4-3 5-8 3-11 2-3 3-6 3-11 0-11-6-20-17-20z" fill="url(#mascotBody)"></path>
+                            <path d="M20 22c2-4 6-7 10-8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path>
+                            <path d="M13 31c0-4 2-7 5-8v12c-3-1-5-2-5-4zM51 31c0-4-2-7-5-8v12c3-1 5-2 5-4z" fill="#eef7ff"></path>
+                            <path d="M17 23c1-8 7-13 15-13s14 5 15 13" stroke="#eef7ff" stroke-width="2.6" stroke-linecap="round"></path>
+                            <path d="M47 29c0 6-3 9-9 10" stroke="#eef7ff" stroke-width="2" stroke-linecap="round"></path>
+                            <circle cx="37" cy="39.5" r="2" fill="#eef7ff"></circle>
+                            <circle cx="25" cy="31" r="3.2" fill="#10264f"></circle>
+                            <circle cx="24" cy="29.8" r="1" fill="#fff"></circle>
+                            <path d="M35 31.5c1.5-2 4-2 5.5 0" stroke="#10264f" stroke-width="2" stroke-linecap="round"></path>
+                            <path d="M28 38c1.5 2.2 5.5 2.2 7 0z" fill="#10264f"></path>
+                            <ellipse cx="21" cy="36" rx="2.4" ry="1.5" fill="#ff9db0" opacity=".7"></ellipse>
+                        </svg>
+                    </div>
+                    <div class="img-hub-text">
+                        <div class="img-hub-title">AI生图，让图片处理更简单</div>
+                        <div class="img-hub-sub">覆盖抠图、修图、电商场景与模特展示，选择功能即可开始处理</div>
+                    </div>
+                    <div class="img-hub-help" v-on:click="toast('原型演示：联系客服')" title="联系客服">☊</div>
+                </div>
+
+                <div class="img-group" v-for="group in imageGroups" :key="group.title">
+                    <div class="img-group-title">
+                        <span class="img-group-icon">{{ group.icon }}</span>{{ group.title }}
+                    </div>
+                    <div class="img-tool-grid">
+                        <div class="img-tool" v-for="tool in group.tools" :key="tool.name" v-on:click="openImageTool(tool)">
+                            <div class="img-tool-icon">{{ tool.icon }}</div>
+                            <div class="img-tool-main">
+                                <div class="img-tool-name">{{ tool.name }}</div>
+                                <div class="img-tool-desc">{{ tool.desc }}</div>
+                            </div>
+                            <span class="img-tool-arrow">↗</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ AI图片：图片翻译 ============ -->
+            <div v-if="view==='imageTranslate'" class="tr-page">
+                <div class="tr-top">
+                    <span class="tr-back" v-on:click="goView('image')">←</span>
+                    <div class="tr-mode" v-on:click="tr.menuOpen=!tr.menuOpen">
+                        <span>{{ trMode.name }}</span><i class="tr-mode-arrow" :class="{open: tr.menuOpen}">⌄</i>
+                    </div>
+                    <div class="tr-mask" v-if="tr.menuOpen" v-on:click="tr.menuOpen=false"></div>
+                    <div class="tr-menu" v-if="tr.menuOpen">
+                        <div class="tr-menu-item" :class="{on: tr.mode===key}" v-for="key in trModeMenu" :key="key"
+                            v-on:click="switchTrMode(key)">{{ trModes[key].name }}</div>
+                    </div>
+                    <div class="spacer"></div>
+                    <span class="tr-credit"><i class="tr-credit-dot"></i>{{ creditLeft.toLocaleString() }}</span>
+                    <div class="tr-actions">
+                        <j-button size="small" v-on:click="openRecordDialog">生图记录</j-button>
+                        <j-button-dropdown text="保存">
+                            <j-button type="text" v-on:click="saveTrResults('space')">保存至图片空间</j-button>
+                            <j-button type="text" v-on:click="saveTrResults('local')">保存至本地</j-button>
+                        </j-button-dropdown>
+                        <j-button size="small" type="primary" v-on:click="openShopDialog">去刊登</j-button>
+                    </div>
+                </div>
+
+                <div class="tr-body">
+                    <!-- 左侧参数 -->
+                    <div class="tr-left">
+                        <!-- 背景替换：比例尺寸与生成方式 -->
+                        <template v-if="tr.mode==='scene'">
+                            <div class="sc-row"><span class="sc-key">生成方式</span>
+                                <select class="sc-select" v-model="tr.sceneMethod">
+                                    <option v-for="m in sceneMethods" :key="m" :value="m">{{ m }}</option>
+                                </select></div>
+                        </template>
+                        <template v-if="tr.mode!=='marketing' && tr.mode!=='print'">
+                        <div class="tr-label" :style="tr.mode==='scene' ? 'margin-top:14px;' : ''">{{ tr.mode==='scene' ? '商品图' : '上传图片' }} <span class="tr-count" v-if="tr.mode!=='scene'">{{ tr.uploads.length }}/{{ trMaxUploads }}</span></div>
+                        <input type="file" ref="trUpload" accept="image/*" multiple style="display:none;" v-on:change="onTrUpload" />
+                        <div class="tr-upload-row">
+                            <div class="tr-thumb" v-for="(u,i) in tr.uploads" :key="i">
+                                <img :src="u" />
+                                <span class="rm" v-on:click="tr.uploads.splice(i,1)">×</span>
+                            </div>
+                            <div class="tr-upload-btn" v-if="tr.uploads.length<trMaxUploads" v-on:click="$refs.trUpload.click()"></div>
+                        </div>
+                        </template>
+
+                        <!-- 商品印花：目标图片、上传印花、印花区域 -->
+                        <template v-if="tr.mode==='print'">
+                            <input type="file" ref="prTargetFile" accept="image/*" style="display:none;" v-on:change="onMkUpload('prTarget', $event)" />
+                            <input type="file" ref="prPatternFile" accept="image/jpeg,image/png" style="display:none;" v-on:change="onMkUpload('prPattern', $event)" />
+                            <div class="tr-label">目标图片</div>
+                            <div class="pr-card">
+                                <div class="tr-thumb mk-thumb" v-if="tr.prTarget"><img :src="tr.prTarget" />
+                                    <span class="rm" v-on:click="tr.prTarget=''">×</span></div>
+                                <div class="tr-upload-btn mk-btn" v-else v-on:click="$refs.prTargetFile.click()"></div>
+                                <span class="tr-link" v-on:click="tr.prTarget ? toast('原型演示：编辑选区') : toast('请先上传目标图片')">编辑选区</span>
+                            </div>
+                            <div class="tr-label" style="margin-top:14px;"><span><i class="pr-req">*</i>上传印花</span></div>
+                            <div class="pr-card">
+                                <div class="tr-thumb pr-big" v-if="tr.prPattern"><img :src="tr.prPattern" />
+                                    <span class="rm" v-on:click="tr.prPattern=''">×</span></div>
+                                <div class="tr-upload-btn pr-big" v-else v-on:click="$refs.prPatternFile.click()">+</div>
+                                <div class="pr-tip">图片要求：<br>格式：jpg/jpeg/png<br>大小：10MB以内</div>
+                            </div>
+                            <div class="tr-label" style="margin-top:14px;"><span><i class="pr-req">*</i>印花区域</span></div>
+                            <select class="pr-select" v-model="tr.prArea">
+                                <option value="" disabled>请选择</option>
+                                <option v-for="a in prAreas" :key="a" :value="a">{{ a }}</option>
+                            </select>
+                        <!-- 比例尺寸 -->
+                        <div class="tr-label" style="margin-top:14px;">比例尺寸</div>
+                        <div class="tr-size-wrap">
+                            <div class="tr-size-row tr-size-sel" v-on:click="tr.sizeOpen=!tr.sizeOpen">
+                                <span class="tr-ratio-icon" :style="ratioIconStyle(trSize.ratio)"></span>
+                                <span class="tr-size-box-text">{{ trSize.ratio }}</span>
+                                <span class="tr-size-text">{{ trSize.px }}</span>
+                                <i class="tr-mode-arrow" :class="{open: tr.sizeOpen}">⌄</i>
+                            </div>
+                            <div class="tr-mask" v-if="tr.sizeOpen" v-on:click="tr.sizeOpen=false"></div>
+                            <div class="tr-size-menu" v-if="tr.sizeOpen">
+                                <div class="tr-size-item" v-for="s in trSizes" :key="s.ratio + s.px"
+                                    :class="{on: s.ratio===trSize.ratio && s.px===trSize.px}" v-on:click="pickTrSize(s)">
+                                    <span class="tr-ratio-icon" :style="ratioIconStyle(s.ratio)"></span>
+                                    <span class="tr-size-box-text">{{ s.ratio }}</span>
+                                    <span class="tr-size-text">{{ s.px }}</span>
+                                </div>
+                            </div>
+                        </div>
+                            <div class="tr-label" style="margin-top:2px;">生成数量</div>
+                            <div class="tr-seg" style="margin-bottom:12px;">
+                                <span v-for="n in [1,2,4,6,9]" :key="n" :class="{on: tr.count===n}" v-on:click="tr.count=n">{{ n }}</span>
+                            </div>
+                            <div class="tr-spacer"></div>
+                        </template>
+
+                        <!-- 商品营销图：上传、添加元素、核心卖点、目标平台 -->
+                        <template v-if="tr.mode==='marketing'">
+                            <div class="tr-label">上传图片</div>
+                            <input type="file" ref="mkProductFile" accept="image/*" style="display:none;" v-on:change="onMkUpload('mkProduct', $event)" />
+                            <input type="file" ref="mkRefFile" accept="image/*" style="display:none;" v-on:change="onMkUpload('mkRef', $event)" />
+                            <div class="mk-uploads">
+                                <div class="mk-up" v-for="u in mkUploads" :key="u.key">
+                                    <div class="tr-thumb mk-thumb" v-if="tr[u.key]"><img :src="tr[u.key]" />
+                                        <span class="rm" v-on:click="tr[u.key]=''">×</span></div>
+                                    <div class="tr-upload-btn mk-btn" v-else v-on:click="$refs[u.ref].click()"></div>
+                                    <span class="mk-up-text">{{ u.label }}</span>
+                                </div>
+                            </div>
+
+                            <div class="tr-label" style="margin-top:16px;">添加元素</div>
+                            <div class="er-checks">
+                                <label class="er-check" v-for="o in mkElements" :key="o">
+                                    <input type="checkbox" :value="o" v-model="tr.mkItems" /><span>{{ o }}</span>
+                                </label>
+                                <input class="mk-input" v-if="tr.mkItems.includes('标题')" v-model="tr.mkTitle" maxlength="30" placeholder="请输入标题" />
+                            </div>
+
+                            <div class="tr-label" style="margin-top:14px;">核心卖点</div>
+                            <textarea class="tr-textarea er-extra" v-model="tr.mkPoints" maxlength="200"
+                                placeholder="请输入核心卖点，例如：保湿、爆款、官方正品"></textarea>
+
+                            <div class="sc-row" style="margin-top:14px;"><span class="sc-key">目标平台</span>
+                                <select class="sc-select" v-model="tr.mkPlatform">
+                                    <option v-for="m in mkPlatforms" :key="m" :value="m">{{ m }}</option>
+                                </select></div>
+                            <!-- 比例尺寸 -->
+                            <div class="tr-label" style="margin-top:6px;">比例尺寸</div>
+                            <div class="tr-size-wrap">
+                                <div class="tr-size-row tr-size-sel" v-on:click="tr.sizeOpen=!tr.sizeOpen">
+                                    <span class="tr-ratio-icon" :style="ratioIconStyle(trSize.ratio)"></span>
+                                    <span class="tr-size-box-text">{{ trSize.ratio }}</span>
+                                    <span class="tr-size-text">{{ trSize.px }}</span>
+                                    <i class="tr-mode-arrow" :class="{open: tr.sizeOpen}">⌄</i>
+                                </div>
+                                <div class="tr-mask" v-if="tr.sizeOpen" v-on:click="tr.sizeOpen=false"></div>
+                                <div class="tr-size-menu" v-if="tr.sizeOpen">
+                                    <div class="tr-size-item" v-for="s in trSizes" :key="s.ratio + s.px"
+                                        :class="{on: s.ratio===trSize.ratio && s.px===trSize.px}" v-on:click="pickTrSize(s)">
+                                        <span class="tr-ratio-icon" :style="ratioIconStyle(s.ratio)"></span>
+                                        <span class="tr-size-box-text">{{ s.ratio }}</span>
+                                        <span class="tr-size-text">{{ s.px }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tr-label" style="margin-top:2px;">生成数量</div>
+                            <div class="tr-seg">
+                                <span v-for="n in [1,2,4,6,9]" :key="n" :class="{on: tr.count===n}" v-on:click="tr.count=n">{{ n }}</span>
+                            </div>
+                            <div class="tr-spacer"></div>
+                        </template>
+
+                        <!-- 背景替换：背景图（上传 / 模板） -->
+                        <template v-if="tr.mode==='scene'">
+                            <!-- 复制背景：上传参考背景 -->
+                            <div v-if="tr.sceneMethod==='复制背景'">
+                                <div class="tr-label" style="margin-top:16px;">背景图</div>
+                                <input type="file" ref="trBgUpload" accept="image/*" style="display:none;" v-on:change="onTrBgUpload" />
+                                <div class="tr-thumb sc-bg" v-if="tr.sceneBg"><img :src="tr.sceneBg" />
+                                    <span class="rm" v-on:click="tr.sceneBg=''">×</span></div>
+                                <div class="sc-upload" v-else v-on:click="$refs.trBgUpload.click()">
+                                    <span>↑</span><span>上传参考背景</span></div>
+                            </div>
+                            <!-- 文本描述：输入背景描述 -->
+                            <div v-else-if="tr.sceneMethod==='文本描述'">
+                                <div class="tr-label" style="margin-top:16px;">背景描述</div>
+                                <textarea class="tr-textarea er-extra" v-model="tr.sceneText" maxlength="500"
+                                    placeholder="请描述想要的背景，例如：大理石台面，窗边柔和自然光"></textarea>
+                                <div class="tr-textarea-foot"><span class="tr-num">{{ tr.sceneText.length }}/500</span></div>
+                            </div>
+                        </template>
+
+                        <!-- 智能消除：专属参数（消除内容 + 额外要求） -->
+                        <template v-if="tr.mode==='erase'">
+                            <div class="tr-label" style="margin-top:16px;">消除内容</div>
+                            <div class="er-checks">
+                                <label class="er-check" v-for="o in eraseOptions" :key="o">
+                                    <input type="checkbox" :value="o" v-model="tr.eraseItems" /><span>{{ o }}</span>
+                                </label>
+                            </div>
+                            <label class="er-check er-retry">
+                                <input type="checkbox" v-model="tr.eraseRetry" /><span>配件中检测并重复生成以上消除</span>
+                            </label>
+                            <div class="tr-label" style="margin-top:14px;">额外要求</div>
+                            <textarea class="tr-textarea er-extra" v-model="tr.eraseExtra" maxlength="500"
+                                placeholder="请输入其它要求，例如：保留右下角的品牌标识"></textarea>
+                            <div class="tr-textarea-foot"><span class="tr-num">{{ tr.eraseExtra.length }}/500</span></div>
+                        </template>
+
+                        <template v-if="tr.mode!=='erase' && tr.mode!=='scene' && tr.mode!=='marketing' && tr.mode!=='print'">
+                        <div class="tr-label" style="margin-top:16px;">生图要求
+                            <span class="tr-link" v-on:click="aiWrite('tr')">✎ AI写作</span>
+                        </div>
+                        <div class="tr-prompt-wrap">
+                            <div class="tr-prompt-mirror" ref="trMirror" v-html="trPromptHtml"></div>
+                            <textarea class="tr-textarea" :style="trWide ? 'height:340px;' : ''" v-model="tr.prompt" maxlength="2000"
+                                :placeholder="tr.mode==='general' ? '请输入您的生图要求，例如：生成以下商品的白底展示图' : '请输入生图要求'"
+                                v-on:scroll="$refs.trMirror.scrollTop=$event.target.scrollTop"></textarea>
+                        </div>
+                        <div class="tr-hint" v-if="!trWide && trMode.hint">{{ trMode.hint }}<span>{{ trMode.hintEg }}</span></div>
+                        <div class="tr-textarea-foot">
+                            <span class="tr-link" v-on:click="openTemplateDialog('tr')">❖ 选择模版</span>
+                            <span class="tr-link tr-save" v-on:click="saveCurrentAsTemplate('tr')" title="支持将当前要求保存为自定义模版">
+                                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2.5 2.5h8.2l2.8 2.8v8.2h-11z"></path><path d="M5 2.5v3.5h5V2.5"></path><rect x="4.5" y="9" width="7" height="4.5"></rect>
+                                </svg>
+                            </span>
+                            <span class="tr-link" v-on:click="tr.prompt=''" title="清空">🗑</span>
+                            <span class="tr-num">{{ tr.prompt.length }}/2000</span>
+                        </div>
+
+                        <div v-if="trMode.options.length">
+                            <div class="tr-label" style="margin-top:14px;">{{ trMode.optionTitle }}</div>
+                            <div class="tr-opts">
+                                <span class="tr-opt" :class="{on: tr.opt===o}" v-for="o in trMode.options" :key="o" v-on:click="pickTrOpt(o)">{{ o }}</span>
+                            </div>
+                        </div>
+
+                        <div class="tr-switch-row"><span>提示词优化</span><j-switch v-model="tr.optimize"></j-switch></div>
+                        <div class="tr-switch-row" v-if="trWide"><span>思考模式</span><j-switch v-model="tr.think"></j-switch></div>
+                        <div class="tr-switch-row" v-else><span>{{ trMode.switchLabel }}</span><j-switch v-model="tr.keepLayout"></j-switch></div>
+
+                        <!-- 比例尺寸 -->
+                        <div class="tr-label" style="margin-top:14px;">比例尺寸</div>
+                        <div class="tr-size-wrap">
+                            <div class="tr-size-row tr-size-sel" v-on:click="tr.sizeOpen=!tr.sizeOpen">
+                                <span class="tr-ratio-icon" :style="ratioIconStyle(trSize.ratio)"></span>
+                                <span class="tr-size-box-text">{{ trSize.ratio }}</span>
+                                <span class="tr-size-text">{{ trSize.px }}</span>
+                                <i class="tr-mode-arrow" :class="{open: tr.sizeOpen}">⌄</i>
+                            </div>
+                            <div class="tr-mask" v-if="tr.sizeOpen" v-on:click="tr.sizeOpen=false"></div>
+                            <div class="tr-size-menu" v-if="tr.sizeOpen">
+                                <div class="tr-size-item" v-for="s in trSizes" :key="s.ratio + s.px"
+                                    :class="{on: s.ratio===trSize.ratio && s.px===trSize.px}" v-on:click="pickTrSize(s)">
+                                    <span class="tr-ratio-icon" :style="ratioIconStyle(s.ratio)"></span>
+                                    <span class="tr-size-box-text">{{ s.ratio }}</span>
+                                    <span class="tr-size-text">{{ s.px }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tr-label" style="margin-top:2px;">生成数量</div>
+                        <div class="tr-seg">
+                            <span v-for="n in [1,2,4,6,9]" :key="n" :class="{on: tr.count===n}" v-on:click="tr.count=n">{{ n }}</span>
+                        </div>
+
+                        <div class="tr-spacer"></div>
+                        </template>
+
+                        <!-- 比例尺寸：无「生成数量」的功能（智能消除、背景替换）放在底部按钮上方 -->
+                        <template v-if="tr.mode==='erase' || tr.mode==='scene'">
+                        <div class="tr-label" style="margin-top:14px;">比例尺寸</div>
+                        <div class="tr-size-wrap">
+                            <div class="tr-size-row tr-size-sel" v-on:click="tr.sizeOpen=!tr.sizeOpen">
+                                <span class="tr-ratio-icon" :style="ratioIconStyle(trSize.ratio)"></span>
+                                <span class="tr-size-box-text">{{ trSize.ratio }}</span>
+                                <span class="tr-size-text">{{ trSize.px }}</span>
+                                <i class="tr-mode-arrow" :class="{open: tr.sizeOpen}">⌄</i>
+                            </div>
+                            <div class="tr-mask" v-if="tr.sizeOpen" v-on:click="tr.sizeOpen=false"></div>
+                            <div class="tr-size-menu" v-if="tr.sizeOpen">
+                                <div class="tr-size-item" v-for="s in trSizes" :key="s.ratio + s.px"
+                                    :class="{on: s.ratio===trSize.ratio && s.px===trSize.px}" v-on:click="pickTrSize(s)">
+                                    <span class="tr-ratio-icon" :style="ratioIconStyle(s.ratio)"></span>
+                                    <span class="tr-size-box-text">{{ s.ratio }}</span>
+                                    <span class="tr-size-text">{{ s.px }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <template v-if="tr.mode==='scene'">
+                            <div class="tr-label" style="margin-top:2px;">生成数量</div>
+                            <div class="tr-seg" style="margin-bottom:12px;">
+                                <span v-for="n in [1,2,4,6,9]" :key="n" :class="{on: tr.count===n}" v-on:click="tr.count=n">{{ n }}</span>
+                            </div>
+                        </template>
+                        <div class="tr-spacer"></div>
+                        </template>
+                        <div class="tr-footer">
+                            <!-- 模型切换：DeepSeek / GPT / 通义千问 -->
+                            <div class="vd-model-wrap">
+                                <div class="vd-model" v-on:click="tr.modelOpen=!tr.modelOpen">
+                                    <span class="vd-model-name">{{ trModels[tr.model] }}</span>
+                                    <i class="tr-mode-arrow" :class="{open: !tr.modelOpen}">⌄</i>
+                                </div>
+                                <div class="tr-mask" v-if="tr.modelOpen" v-on:click="tr.modelOpen=false"></div>
+                                <div class="vd-model-menu" v-if="tr.modelOpen" style="min-width:140px;">
+                                    <div class="vd-model-item" v-for="(m,i) in trModels" :key="m" :class="{on: tr.model===i}"
+                                        v-on:click="tr.model=i; tr.modelOpen=false"><div class="vd-model-name">{{ m }}</div></div>
+                                </div>
+                            </div>
+                            <j-button type="primary" :loading="tr.loading" v-on:click="genTranslate">生成（{{ trCost }} 点）</j-button>
+                        </div>
+                    </div>
+
+                    <!-- 右侧展示 -->
+                    <div class="tr-right">
+                        <div class="tr-stage">
+                            <div class="tr-stage-title">{{ tr.mode==='scene' ? tr.sceneMethod : (!tr.results.length && !tr.loading && tr.mode==='scenic' ? '效果演示' : (!tr.results.length && !tr.loading && tr.mode==='poster' ? '宣传海报' : trMode.name)) }}</div>
+                            <div class="er-stage-sub" v-if="tr.mode==='marketing'">快速生成平台营销图，高效展示商品卖点和促销信息</div>
+                            <div class="er-stage-sub" v-if="tr.mode==='erase'">快速消除水印/文字/杂物，还原画面不添真实纹理</div>
+                            <div v-if="tr.loading" class="gen-loading" style="width:min(760px,90%);">
+                                <div class="skeleton" v-for="n in tr.count" :key="n"></div>
+                            </div>
+                            <div v-else-if="tr.results.length" style="width:min(860px,100%);">
+                                <div class="tr-select-bar">
+                                    <j-checkbox v-model="trAllChecked" :indeterminate="trCheckedCount>0 && trCheckedCount<tr.results.length">全选</j-checkbox>
+                                    <span class="pub-sub">已选 {{ trCheckedCount }}/{{ tr.results.length }} 张，勾选后点击右上角「去刊登」</span>
+                                </div>
+                                <div class="tr-result-grid" style="width:100%;">
+                                    <div class="tr-result" :class="{picked: r.checked}" v-for="(r,i) in tr.results" :key="i" v-on:click="r.checked=!r.checked">
+                                        <img :src="r.after" /><span class="tr-badge after">{{ trMode.afterLabel }}</span>
+                                        <span class="tr-pick">{{ r.checked ? '✓' : '' }}</span>
+                                        <div class="tr-optimizing" v-if="r.optimizing"><j-loading></j-loading><span>优化中…</span></div>
+                                        <div class="tr-tools" v-on:click.stop>
+                                            <span class="tr-tool" title="优化" v-on:click.stop="optimizeResult(r)">
+                                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.4 3.4 3.4 1.4-3.4 1.4L8 11.4 6.6 8 3.2 6.6l3.4-1.4z"/><path d="M12.5 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>
+                                            </span>
+                                            <span class="tr-tool" title="保存至本地" v-on:click.stop="saveOneResult(r, 'local')">
+                                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M3 13h10"/></svg>
+                                            </span>
+                                            <span class="tr-tool" title="保存至图片空间" v-on:click.stop="saveOneResult(r, 'space')">
+                                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.8" cy="6.6" r="1"/><path d="M2.5 12l3.8-3.4 2.4 2 2-1.8 2.8 3"/></svg>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else-if="tr.mode==='general'" class="gn-empty"><i class="gn-orb"></i></div>
+                            <div v-else class="tr-demo">
+                                <div class="tr-demo-item"><img :src="trDemo.before" /><span class="tr-badge">{{ trMode.beforeLabel }}</span>
+                                    <img class="sc-inset" v-if="tr.mode==='scene' && tr.sceneMethod==='复制背景'" :src="sceneTplUrl(1)" /></div>
+                                <div class="tr-demo-item"><img :src="trDemo.after" /><span class="tr-badge after">{{ trMode.afterLabel }}</span></div>
+                            </div>
+                        </div>
+                        <div class="tr-disclaimer">免责声明：AI 生成内容仅供参考，请自行核验文字、版权与合规风险后使用。</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 选择店铺弹窗（去刊登） ============ -->
+            <j-dialog ref="shopDialog" title="选择店铺" style="width:880px;height:560px;" draggable>
+                <div class="shop-wrap">
+                    <div class="shop-main">
+                        <div class="shop-search">
+                            <j-input v-model="shopDlg.keyword" style="width:170px;" v-on:keyup.enter="shopDlg.applied=shopDlg.keyword"></j-input>
+                            <j-button v-on:click="shopDlg.applied=shopDlg.keyword">搜索</j-button>
+                            <j-button v-on:click="shopDlg.keyword='';shopDlg.applied=''">重置</j-button>
+                            <j-checkbox v-model="shopDlg.onlyNew">只看未铺货店铺</j-checkbox>
+                        </div>
+                        <div class="shop-group" v-for="p in shopGroups" :key="p.name" :id="'shop-grp-'+p.name">
+                            <div class="shop-group-head">
+                                <span class="shop-plf" :style="{background:p.color}">{{ p.name.charAt(0) }}</span>
+                                <b>{{ p.name }}</b>
+                                <j-checkbox :model-value="p.shops.every(s=>shopDlg.selected.includes(s.id))" v-on:change="toggleShopGroup(p, $event)">全选</j-checkbox>
+                            </div>
+                            <div class="shop-list">
+                                <j-checkbox v-for="s in p.shops" :key="s.id" :model-value="shopDlg.selected.includes(s.id)" v-on:change="toggleShop(s)">[{{ p.name }}]{{ s.name }}</j-checkbox>
+                            </div>
+                        </div>
+                        <div class="empty-hint" v-if="!shopGroups.length">没有符合条件的店铺</div>
+                    </div>
+                    <div class="shop-anchor">
+                        <div class="shop-anchor-item" :class="{on: shopDlg.anchor===p.name}" v-for="p in shopGroups" :key="p.name" v-on:click="gotoShopGroup(p.name)">{{ p.name }}</div>
+                    </div>
+                </div>
+                <template #footer>
+                    <div class="shop-foot">
+                        <span><b>已选择{{ shopDlg.selected.length }}家店铺</b> <span class="shop-foot-tip">(最多选{{ shopMax }}家店铺)</span></span>
+                        <j-button type="text" v-on:click="shopDlg.selected=[]">清空</j-button>
+                        <j-button type="text" v-on:click="toast('原型演示：已更新店铺')">更新店铺</j-button>
+                        <j-button type="text" v-on:click="toast('原型演示：添加授权店铺')">添加授权店铺</j-button>
+                        <div class="spacer"></div>
+                        <j-button v-on:click="$refs.shopDialog.hide()">关闭</j-button>
+                        <j-button type="primary" v-on:click="confirmShops">确认</j-button>
+                    </div>
+                </template>
+            </j-dialog>
+
+            <!-- ============ 刊登：编辑商品页（去刊登） ============ -->
+            <div class="pub-page" v-if="pub.open">
+                <div class="pub-head"><span>编辑商品</span><i class="tpl-close" v-on:click="pub.open=false">×</i></div>
+                <div class="pub-body">
+                    <!-- 左侧：店铺与商品 -->
+                    <div class="pub-left">
+                        <j-input v-model="pub.keyword" placeholder="搜索店铺/商品/编码" clearable></j-input>
+                        <div class="pub-plf" v-for="p in pubShopTree" :key="p.name">
+                            <div class="pub-plf-head"><span class="shop-plf" :style="{background:p.color}">{{ p.name.charAt(0) }}</span><b>{{ p.name }}</b><span class="pub-sub">{{ p.shops.length }}个店铺</span></div>
+                            <div class="pub-shop" v-for="s in p.shops" :key="s.id">
+                                <div class="pub-shop-name">{{ s.name }}<span class="pub-sub">1个商品</span></div>
+                                <div class="pub-item" :class="{on: pub.current===s.id}" v-on:click="pub.current=s.id">
+                                    <img :src="pub.images[0] || ''" />
+                                    <div><div class="pub-item-title">{{ pub.title || '未命名商品' }}</div><div class="pub-item-code">{{ pub.code || '待填写编码' }}</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 中间：编辑表单 -->
+                    <div class="pub-main" ref="pubMain">
+                        <div class="pub-sec" id="pub-sec-0">
+                            <div class="pub-sec-title">基本信息</div>
+                            <div class="pub-field"><label><i class="pr-req">*</i>款式编码</label>
+                                <j-input v-model="pub.code" :maxlength="50" show-word-limit placeholder="请输入款式编码"></j-input></div>
+                            <div class="pub-field"><label><i class="pr-req">*</i>商品标题</label>
+                                <j-input v-model="pub.title" :maxlength="500" show-word-limit placeholder="请输入商品标题"></j-input></div>
+                            <div class="pub-field"><label>备注</label>
+                                <j-input v-model="pub.remark" type="textarea" :rows="3" :maxlength="500" show-word-limit></j-input></div>
+                            <div class="pub-field"><label>商品标签</label><span class="pub-tag">AI生图</span></div>
+                        </div>
+                        <div class="pub-sec" id="pub-sec-1">
+                            <div class="pub-sec-title">类目及属性</div>
+                            <div class="pub-field"><label>选择分类 <span class="pub-sub" v-if="pubCategory">AI 已推荐，可修改</span></label>
+                                <j-input :model-value="pubCategory" placeholder="请选择分类" readonly></j-input></div>
+                            <div class="pub-field"><label>商品属性</label>
+                                <div class="pub-attr">
+                                    <div class="pub-attr-row" v-for="(a,i) in pub.attrs" :key="i">
+                                        <span class="pub-attr-k">{{ a.k }}</span><j-input v-model="a.v" style="width:200px;"></j-input>
+                                        <span class="rm-link" v-on:click="pub.attrs.splice(i,1)">删除</span>
+                                    </div>
+                                    ＋ 添加属性({{ pub.attrs.length }}/10)
+                                </div></div>
+                        </div>
+                        <div class="pub-sec" id="pub-sec-2">
+                            <div class="pub-sec-title">图片与描述</div>
+                            <div class="pub-field"><label><i class="pr-req">*</i>商品图片 <span class="pub-sub">({{ pub.images.length }}/12)，已带入 AI 生成图片</span></label>
+                                <div class="pub-imgs">
+                                    <div class="pub-img" v-for="(u,i) in pub.images" :key="i"><img :src="u" /><span class="rm" v-on:click="pub.images.splice(i,1)">×</span></div>
+                                    <div class="pub-img pub-add" v-on:click="toast('原型演示：添加图片')">＋</div>
+                                </div></div>
+                            <div class="pub-field"><label>商品视频</label><div class="pub-img pub-add" v-on:click="toast('原型演示：上传视频')">＋</div></div>
+                            <div class="pub-field"><label>商品详情</label><div class="pub-editor">文件　编辑　插入　查看　格式　表格　工具<div style="margin-top:12px;color:#1f2330;">{{ pub.detail }}</div></div></div>
+                        </div>
+                        <div class="pub-sec" id="pub-sec-3">
+                            <div class="pub-sec-title">规格属性</div>
+                            <div class="pub-attr">＋ 添加规格</div>
+                        </div>
+                        <div class="pub-sec" id="pub-sec-4">
+                            <div class="pub-sec-title">物流属性</div>
+                            <div class="pub-field"><label>重量(kg)</label><j-input v-model="pub.weight" style="width:200px;" placeholder="请输入重量"></j-input></div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：锚点 -->
+                    <div class="shop-anchor pub-anchor">
+                        <div class="shop-anchor-item" :class="{on: pub.anchor===i}" v-for="(n,i) in pubAnchors" :key="i" v-on:click="gotoPubSec(i)">{{ n }}</div>
+                    </div>
+                </div>
+                <div class="pub-foot">
+                    <span class="pub-foot-info">{{ pub.code || '未填写编码' }}　{{ pubShopNames }}</span>
+                    <div class="spacer"></div>
+                    <span class="pub-sub">将需要保存/发多个商品，则需要各选多个</span>
+                    <j-button v-on:click="toast('原型演示：同步')">同步</j-button>
+                    <j-button v-on:click="toast('原型演示：定时发布')">定时发布</j-button>
+                    <j-button v-on:click="toast('原型演示：发布')">发布</j-button>
+                    <j-button type="primary" v-on:click="savePub">保存</j-button>
+                </div>
+            </div>
+
+            <!-- ============ AI优化弹框 ============ -->
+            <j-dialog ref="optDialog" title="AI优化" style="width:520px;" draggable>
+                <div class="opt-body">
+                    <div class="opt-preview" v-if="opt.target"><img :src="opt.target.after" /></div>
+                    <div style="font-size:12px;color:#4b5563;margin:12px 0 6px;">优化要求</div>
+                    <j-input v-model="opt.prompt" type="textarea" :rows="5" :maxlength="2000" show-word-limit
+                        placeholder="请输入优化要求，例如：提高清晰度，背景更干净，增强商品质感"></j-input>
+                </div>
+                <template #footer>
+                    <j-button v-on:click="$refs.optDialog.hide()">取消</j-button>
+                    <j-button type="primary" v-on:click="submitOptimize">生成（{{ optCost }} 点）</j-button>
+                </template>
+            </j-dialog>
+
+            <!-- ============ AI识图生成标题/详情确认框 ============ -->
+            <j-dialog ref="aiGenDialog" title="AI识图" style="width:560px;" draggable>
+                <div>
+                    <j-checkbox v-model="aiGen.use">是否使用AI识图生成商品详情 商品标题</j-checkbox>
+                    <div v-if="aiGen.use" style="margin-top:14px;">
+                        <div style="font-size:12px;color:#4b5563;margin-bottom:6px;">关键词</div>
+                        <div class="ai-kw" ref="aiKw" contenteditable="true" spellcheck="false">请根据商品图片识图 生成商品标题 商品详情【<span class="ai-kw-hint">描述一下特征如：材质 面料 使用场景等</span>】</div>
+                        <div style="font-size:11px;color:#9aa0ad;margin-top:6px;">将根据商品图片识别并生成，预计消耗 5 点算力</div>
+                    </div>
+                </div>
+                <template #footer>
+                    <div class="ai-foot">
+                        <j-select v-model="aiGen.model" :options="aiModels" :clearable="false" style="width:150px;"></j-select>
+                        <j-button type="primary" :loading="aiGen.loading" v-on:click="confirmAiGen">确认</j-button>
+                    </div>
+                </template>
+            </j-dialog>
+
+            <!-- ============ 生图记录弹窗 ============ -->
+            <j-dialog ref="recordDialog" title="生图记录" style="width:96vw;height:92vh;" draggable>
+                <div class="rec-toolbar">
+                    <j-select v-model="rec.filter" :options="recFilterOptions" placeholder="请选择" clearable style="width:228px;"></j-select>
+                    <div class="spacer"></div>
+                    <j-checkbox v-model="recAllChecked" :indeterminate="recIndeterminate">全选</j-checkbox>
+                    <j-button v-on:click="editRecordImages">编辑图片</j-button>
+                    <j-button-dropdown text="保存" type="primary">
+                        <j-button type="text" v-on:click="saveRecordImages('space')">保存至图片空间</j-button>
+                        <j-button type="text" v-on:click="saveRecordImages('local')">保存至本地</j-button>
+                    </j-button-dropdown>
+                </div>
+                <div class="rec-group" v-for="g in recFiltered" :key="g.id">
+                    <div class="rec-group-head">
+                        <j-checkbox v-model="g.checked" v-on:change="syncRecGroup(g)">{{ g.title }}</j-checkbox>
+                        <span class="rec-time">{{ g.time }}</span>
+                    </div>
+                    <div class="rec-imgs">
+                        <div class="rec-img" :class="{on: im.checked}" v-for="(im,i) in g.images" :key="i" v-on:click="im.checked=!im.checked; g.checked=g.images.every(x=>x.checked)">
+                            <img :src="im.url" />
+                            <span class="rec-img-check" v-if="im.checked">✓</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-hint" v-if="!recFiltered.length">暂无生图记录</div>
+            </j-dialog>
+
+            <!-- ============ 选择模版弹窗（系统模版 / 自定义模版） ============ -->
+            <div class="tpl-mask" v-if="tpl.open" v-on:click.self="tpl.open=false">
+                <div class="tpl-dialog">
+                    <div class="tpl-head"><span>选择模版</span><i class="tpl-close" v-on:click="tpl.open=false">×</i></div>
+                    <div class="tpl-cols">
+                        <div class="tpl-col">
+                            <div class="tpl-col-title">系统模版</div>
+                            <div class="tpl-list">
+                                <div class="tpl-item" v-for="t in tplSystem" :key="t.title" v-on:click="applyTemplate(t)">
+                                    <div class="tpl-item-title">{{ t.title }}</div>
+                                    <div class="tpl-item-text">{{ t.text }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tpl-col">
+                            <div class="tpl-col-title">自定义模版
+                                <span class="tr-link" v-on:click="saveCurrentAsTemplate">＋ 保存当前提示词</span></div>
+                            <div class="tpl-list">
+                                <div class="tpl-empty" v-if="!tplCustom.length">暂无自定义模版，可将当前提示词保存为模版</div>
+                                <div class="tpl-item" v-for="(t,i) in tplCustom" :key="t.title + i" v-on:click="applyTemplate(t)">
+                                    <div class="tpl-item-title">{{ t.title }}<span class="tpl-del" v-on:click.stop="tplCustom.splice(i,1)">删除</span></div>
+                                    <div class="tpl-item-text">{{ t.text }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ AI视频：视频生成 ============ -->
+            <div v-if="view==='video'" class="tr-page">
+                <div class="tr-top">
+                    <span class="tr-back" v-on:click="goView('image')">←</span>
+                    <div class="tr-mode" style="cursor:default;"><span>视频生成</span></div>
+                    <div class="spacer"></div>
+                    <span class="tr-credit"><i class="tr-credit-dot"></i>{{ creditLeft.toLocaleString() }}</span>
+                </div>
+                <div class="tr-body">
+                    <div class="tr-left">
+                        <div class="tr-label">上传素材</div>
+                        <input type="file" ref="vdUpload" accept="image/*" style="display:none;" v-on:change="onVdUpload" />
+                        <div class="vd-upload" v-if="!vd.uploads.length" v-on:click="$refs.vdUpload.click()">
+                            <span class="vd-upload-icon">↑</span><span>点击上传图片</span>
+                        </div>
+                        <div class="vd-upload has" v-else>
+                            <img :src="vd.uploads[0]" />
+                            <span class="rm" v-on:click="vd.uploads=[]">×</span>
+                        </div>
+
+                        <div class="tr-label" style="margin-top:16px;">提示词
+                            <span>
+                                <span class="tr-link" v-on:click="openTemplateDialog('vd')">❖ 选择模版</span>
+                                <span class="tr-link" style="margin-left:10px;" v-on:click="aiWrite('vd')">✎ AI写作</span>
+                            </span>
+                        </div>
+                        <textarea class="tr-textarea vd-textarea" v-model="vd.prompt" maxlength="5000"
+                            placeholder="请描述想要的视频画面，例如：镜头缓慢推进，商品在柔光下轻轻旋转"></textarea>
+                        <div class="tr-textarea-foot"><span class="tr-link" v-on:click="vd.prompt=''" title="清空">🗑</span>
+                            <span class="tr-num">{{ vd.prompt.length }}/5000</span></div>
+
+                        <div class="tr-label" style="margin-top:6px;">生成设置</div>
+                        <div class="vd-settings">
+                            <label><span>时长</span><select v-model="vd.duration"><option v-for="o in vdDurations" :key="o" :value="o">{{ o }}</option></select></label>
+                            <label><span>比例</span><select v-model="vd.ratio"><option v-for="o in vdRatios" :key="o" :value="o">{{ o }}</option></select></label>
+                            <label><span>清晰度</span><select v-model="vd.quality"><option v-for="o in vdQualities" :key="o" :value="o">{{ o }}</option></select></label>
+                            <label><span>声音</span><select v-model="vd.sound"><option :value="true">开启</option><option :value="false">关闭</option></select></label>
+                        </div>
+
+                        <div class="tr-spacer"></div>
+                        <div class="tr-footer vd-footer">
+                            <!-- 模型选择：左下角，位于生成按钮前 -->
+                            <div class="vd-model-wrap">
+                                <div class="vd-model" v-on:click="vd.modelOpen=!vd.modelOpen">
+                                    <span class="vd-model-name">{{ vdModels[vd.model].name }}
+                                        <span class="vd-tag" v-if="vdModels[vd.model].tag">{{ vdModels[vd.model].tag }}</span></span>
+                                    <i class="tr-mode-arrow" :class="{open: !vd.modelOpen}">⌄</i>
+                                </div>
+                                <div class="tr-mask" v-if="vd.modelOpen" v-on:click="vd.modelOpen=false"></div>
+                                <div class="vd-model-menu" v-if="vd.modelOpen">
+                                    <div class="vd-model-item" v-for="(m,i) in vdModels" :key="m.name" :class="{on: vd.model===i}" v-on:click="pickVdModel(i)">
+                                        <div class="vd-model-name">{{ m.name }} <span class="vd-tag" v-if="m.tag">{{ m.tag }}</span></div>
+                                        <div class="vd-model-desc">{{ m.desc }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <j-button type="primary" :loading="vd.loading" v-on:click="genVideo">生成（{{ vdCost }} 点）</j-button>
+                        </div>
+                    </div>
+
+                    <div class="tr-right">
+                        <div class="tr-stage">
+                            <div v-if="vd.loading" class="vd-loading"><i class="gn-orb"></i><span>视频生成中，预计需要 1-3 分钟…</span></div>
+                            <div v-else-if="vd.results.length" class="vd-result">
+                                <div class="vd-cover" :style="{ aspectRatio: vd.results[0].ratio.replace(':', '/') }">
+                                    <img :src="vd.results[0].cover" /><span class="vd-play">▶</span>
+                                </div>
+                                <div class="vd-meta">{{ vd.results[0].duration }} · {{ vd.results[0].ratio }} · {{ vd.results[0].quality }} · {{ vd.sound ? '有声' : '无声' }}</div>
+                            </div>
+                            <div v-else class="gn-empty"><i class="gn-orb"></i></div>
+                        </div>
+                        <div class="tr-disclaimer">免责声明：AI 生成内容仅供参考，请自行核验内容、版权与合规风险后使用。</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ AI图片：AI文生图 ============ -->
+            <div v-if="view==='imageGen'" style="height:100%;">
+                <span class="back-link" v-on:click="goView('image')">‹ 返回 AI图片</span>
+                <h2 class="page-title">AI文生图</h2>
+                <div class="page-sub">描述你想要的画面，AI 为你生成</div>
+                <div class="gen-layout" style="height:calc(100% - 56px);">
+                    <!-- 左参数 -->
+                    <div class="gen-panel">
+                        <label class="form-label">上传商品图 <span style="color:#ff4d4f;">*</span></label>
+                        <input type="file" ref="imgUpload" accept="image/*" multiple style="display:none;" v-on:change="onImgUpload" />
+                        <div class="uploader" v-on:click="$refs.imgUpload.click()">
+                            <i class="iconfont icon-upload"></i>
+                            <span>点击上传商品图</span>
+                            <span class="up-tip">支持 JPG / PNG，可多选，建议 ≤ 5MB</span>
+                        </div>
+                        <div class="upload-list" v-if="img.uploads.length">
+                            <div class="upload-thumb" v-for="(u,i) in img.uploads" :key="i">
+                                <img :src="u" />
+                                <span class="rm" v-on:click="img.uploads.splice(i,1)">×</span>
+                            </div>
+                        </div>
+
+                        <label class="form-label">画面描述 (Prompt)</label>
+                        <textarea class="prompt-box" v-model="img.prompt" placeholder="例：白色背景上的护肤品瓶子，柔光，高级质感，电商主图"></textarea>
+
+                        <label class="form-label">风格</label>
+                        <div class="chip-row">
+                            <span class="chip" :class="{on: img.style===s}" v-for="s in imgStyles" :key="s" v-on:click="img.style=s">{{s}}</span>
+                        </div>
+
+                        <label class="form-label">尺寸比例</label>
+                        <div class="chip-row">
+                            <span class="chip" :class="{on: img.ratio===r}" v-for="r in ratios" :key="r" v-on:click="img.ratio=r">{{r}}</span>
+                        </div>
+
+                        <label class="form-label">生成数量</label>
+                        <j-radio-group v-model="img.count">
+                            <j-radio :label="1">1 张</j-radio>
+                            <j-radio :label="2">2 张</j-radio>
+                            <j-radio :label="4">4 张</j-radio>
+                        </j-radio-group>
+
+                        <div style="margin-top:22px;">
+                            <j-button type="primary" style="width:100%;" :loading="img.loading" v-on:click="genImage">
+                                <i class="iconfont icon-magic"></i> 立即生成（{{img.count*20}} 点算力）
+                            </j-button>
+                        </div>
+                    </div>
+                    <!-- 右结果 -->
+                    <div class="gen-result">
+                        <div class="section-head" style="margin-top:0;"><span class="bar"></span>生成结果</div>
+                        <div v-if="img.loading" class="gen-loading">
+                            <div class="skeleton" v-for="n in img.count" :key="n"></div>
+                        </div>
+                        <div v-else-if="img.results.length" class="result-grid">
+                            <div class="result-card" v-for="(r,i) in img.results" :key="i">
+                                <img :src="r.url" />
+                            </div>
+                        </div>
+                        <div v-else class="empty-hint">
+                            <i class="iconfont icon-picture"></i>
+                            输入描述并点击生成，结果将显示在这里
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://gweb.jushuitan.cn/lib/vue/vue.global.prod.min.js"></script>
+<script id="JUI" src="https://global-static.jushuitan.cn/jstUi2.0/lib/j-ui.umd.js"></script>
+<script>
+    // 注意：原型不引用项目的 common.js（它依赖 $cookie 等项目环境变量，本地打开会报错白屏）。
+    // 这里直接用 Vue 官方 createApp，并手动注册 JUI 组件库，保证纯本地双击即可运行。
+    const { createApp } = Vue;
+    // 占位图工具
+    const pic = (seed, w, h) => `https://picsum.photos/seed/${seed}/${w||400}/${h||400}`;
+
+    const appOptions = ({
+        data() {
+            return {
+                view: 'service',
+                // 算力账户
+                creditTotal: 1280,
+                creditUsed: 0,
+                // AI 数据分析
+                analysisPresets: [
+                    { title: '经营总览', desc: '查看核心经营指标与今日异常' },
+                    { title: '大促效果复盘', desc: '对比活动前后销售与利润变化' },
+                    { title: '店铺销售对比', desc: '分析各店铺销售额与增长趋势' },
+                    { title: '利润总览', desc: '拆解收入、成本与毛利贡献' },
+                    { title: '利润下滑原因', desc: '定位利润下降的商品与费用项' },
+                    { title: '单品利润分析', desc: '查看重点商品利润和成本结构' },
+                    { title: '广告效果诊断', desc: '分析投放回报与低效广告组' },
+                    { title: 'ACOS 异常排查', desc: '定位广告成本异常的商品' },
+                    { title: '广告效果预警', desc: '识别近期转化下降的广告' },
+                    { title: '库存健康度', desc: '统计缺货、积压和周转风险' },
+                    { title: '滞销品识别', desc: '筛选低动销商品并给出建议' },
+                    { title: '单品全链路趋势', desc: '追踪商品流量、转化与利润' }
+                ],
+                analysis: {
+                    question: '', scope: '全部店铺', period: '近7天',
+                    loading: false, result: false, lastQuestion: ''
+                },
+                analysisKpis: [
+                    { label: '销售额', value: '¥326,580', trend: '↑ 18.6%' },
+                    { label: '订单量', value: '4,286', trend: '↑ 12.4%' },
+                    { label: '毛利率', value: '31.8%', trend: '↑ 2.1%' },
+                    { label: '广告投入产出比', value: '4.62', trend: '↑ 0.38' }
+                ],
+                analysisBars: [
+                    { label: '周一', value: 42 }, { label: '周二', value: 55 }, { label: '周三', value: 49 },
+                    { label: '周四', value: 67 }, { label: '周五', value: 61 }, { label: '周六', value: 86 },
+                    { label: '周日', value: 78 }
+                ],
+                analysisInsights: [
+                    '近 7 天销售额环比增长 18.6%，主要由 TikTok 美国店贡献。',
+                    '护肤套装销量增长最快，但当前可售库存仅能支撑 9 天。',
+                    '建议将低转化广告组预算的 20% 调整至高毛利商品。'
+                ],
+                // 智能客服
+                serviceFaqs: [
+                    {
+                        category: '云分销', title: '云分销业务怎么开启', desc: '了解开通条件、基础配置和商品授权',
+                        answer: '开启云分销前，需要先完成公司资料、结算方式和可分销商品范围配置。建议由管理员账号操作。',
+                        steps: ['进入云分销业务设置，阅读并确认服务协议。', '填写分销主体和结算信息，设置默认分销规则。', '选择允许分销的商品并配置分销价，确认后启用业务。'],
+                        path: '云分销 > 业务设置 > 开通云分销'
+                    },
+                    {
+                        category: '店铺', title: '如何授权电商平台店铺', desc: '绑定 Shopee、Lazada、TikTok 等店铺',
+                        answer: '店铺授权需要使用对应平台的主账号完成登录确认，授权成功后系统会自动同步基础信息。',
+                        steps: ['进入店铺管理并点击新增店铺。', '选择平台和站点，填写店铺备注信息。', '前往平台完成授权，返回系统检查授权状态。'],
+                        path: '设置 > 店铺管理 > 新增店铺'
+                    },
+                    {
+                        category: '订单', title: '如何创建和处理订单', desc: '手工建单、审核和履约操作说明',
+                        answer: '订单可以由平台自动下载，也可以手工创建。订单审核后才能进入配货和发货流程。',
+                        steps: ['进入订单管理，点击新增订单并填写客户与商品信息。', '保存后检查地址、库存和物流方式。', '审核订单并推送至仓库进行配货出库。'],
+                        path: '订单 > 订单管理 > 新增订单'
+                    },
+                    {
+                        category: '库存', title: '商品库存不同步怎么办', desc: '排查库存上传失败和数量不一致',
+                        answer: '库存不同步通常与店铺授权、SKU 映射、库存规则或平台接口状态有关，可按以下顺序排查。',
+                        steps: ['确认店铺授权有效且平台接口状态正常。', '检查店铺 SKU 是否已关联正确的系统商品。', '查看库存同步记录，根据失败原因重新执行同步。'],
+                        path: '商品 > 库存同步 > 同步记录'
+                    },
+                    {
+                        category: '售后', title: '如何创建售后单', desc: '退货、退款和补发业务处理',
+                        answer: '创建售后单时应先关联原订单，再根据客户诉求选择退款、退货退款或补发类型。',
+                        steps: ['进入售后管理并点击新增售后。', '查询并选择原订单，核对商品和可售后数量。', '选择售后类型与原因，填写金额后保存并提交审核。'],
+                        path: '订单 > 售后管理 > 新增售后'
+                    },
+                    {
+                        category: '发货', title: '订单如何批量发货', desc: '批量审核、获取面单并完成出库',
+                        answer: '批量发货适用于物流方式和仓库信息已经完整的待发货订单。操作前请先处理异常订单。',
+                        steps: ['筛选状态为待发货的订单并批量勾选。', '执行批量获取面单，检查失败订单提示。', '对成功获取面单的订单执行批量发货。'],
+                        path: '订单 > 订单管理 > 待发货'
+                    },
+                    {
+                        category: '仓储', title: '仓库库存如何盘点', desc: '创建盘点任务并处理库存差异',
+                        answer: '库存盘点需要先确定仓库和盘点范围，任务执行期间应避免同时调整相同库存。',
+                        steps: ['创建盘点任务，选择仓库、货主和盘点范围。', '在 PDA 端扫描商品并录入实际数量。', '完成盘点后复核差异，确认生成库存调整记录。'],
+                        path: '仓储 > 库存盘点 > 盘点任务'
+                    },
+                    {
+                        category: '财务', title: '如何查看费用账单', desc: '查询仓储、物流和自定义费用',
+                        answer: '费用账单支持按账期、费用类型、仓库和货主筛选，并可查看每笔费用的计费明细。',
+                        steps: ['进入计费管理并选择账单查看。', '设置账期和业务范围后执行查询。', '打开账单明细核对费用来源，按需导出。'],
+                        path: '财务 > 计费管理 > 账单查看'
+                    }
+                ],
+                service: {
+                    question: '', loading: false, answer: false, lastQuestion: '',
+                    answerTitle: '', answerText: '', steps: [], path: ''
+                },
+                // 历史对话（tag：客服 / 数据；view 为回到的页面）
+                historyOpen: true,
+                historySeq: 3,
+                activeHistoryId: null,
+                // 历史对话页：当前对话类型、输入内容、请求序号（切换对话后丢弃旧回答）
+                chatType: 'service',
+                chatInput: '',
+                chatReqSeq: 0,
+                chatHistory: [
+                    { id: 3, tag: '客服', view: 'service', title: '云分销业务怎么开启' },
+                    { id: 2, tag: '客服', view: 'service', title: '如何授权电商平台店铺' },
+                    { id: 1, tag: '客服', view: 'service', title: '商品库存不同步怎么办' }
+                ],
+                // MCP 连接中心
+                expandedMcpId: null,
+                mcpForm: { name: '', url: '', token: '' },
+                mcpServers: [
+                    { id: 1, name: '订单管理服务', shortName: 'OMS', desc: '查询订单、售后、物流轨迹与订单状态',
+                        color: 'linear-gradient(135deg,#526dff,#8799ff)', enabled: true, testing: false, version: '1.6.0',
+                        tools: ['查询订单', '订单明细', '物流轨迹', '售后记录', '取消订单'] },
+                    { id: 2, name: '商品中心服务', shortName: 'ITEM', desc: '查询商品、SKU、刊登信息与平台状态',
+                        color: 'linear-gradient(135deg,#8b5cff,#b68cff)', enabled: true, testing: false, version: '2.1.3',
+                        tools: ['搜索商品', 'SKU 详情', '刊登状态', '类目查询'] },
+                    { id: 3, name: '库存管理服务', shortName: 'WMS', desc: '查询仓库库存、可售数量和库存流水',
+                        color: 'linear-gradient(135deg,#00a684,#49d2ad)', enabled: true, testing: false, version: '1.9.2',
+                        tools: ['库存查询', '仓库列表', '库存流水', '缺货预警', '库龄分析'] },
+                    { id: 4, name: '数据分析服务', shortName: 'BI', desc: '提供经营指标、趋势和多维数据分析能力',
+                        color: 'linear-gradient(135deg,#ff8a3c,#ffb45e)', enabled: false, testing: false, version: '1.3.1',
+                        tools: ['销售趋势', '利润分析', '广告分析', '库存健康度'] }
+                ],
+                // 图片翻译
+                // 顶部下拉可切换的功能（图片翻译从入口卡片进入，不在下拉列表中）
+                trModeMenu: ['sharpen', 'recolor', 'combine', 'general', 'scenic', 'detail', 'poster', 'print', 'scene', 'erase', 'marketing', 'model', 'expand', 'remove'],
+                trModes: {
+                    translate: {
+                        name: '图片翻译', beforeLabel: '原图', afterLabel: '翻译后', switchLabel: '保留原版式',
+                        promptTpl: '请将图中文案翻译为【英文】', optionTitle: '', options: [],
+                        hint: '可修改翻译语言，例如：', hintEg: '请将图中文案翻译为日文', seeds: ['trbefore', 'trafter']
+                    },
+                    recolor: {
+                        name: '商品换肤', beforeLabel: '原图', afterLabel: '换色后', switchLabel: '保留商品材质',
+                        promptTpl: '请将图片中主体商品的颜色换成【请输入目标颜色】', optionTitle: '', options: [],
+                        hint: '可修改目标颜色，例如：', hintEg: '请将图片中主体商品的颜色换成紫色', seeds: ['rcbefore', 'rcafter']
+                    },
+                    sharpen: {
+                        name: '超清修复', beforeLabel: '原图', afterLabel: '修复后', switchLabel: '保留原图细节',
+                        promptTpl: '请对图片进行超清修复', optionTitle: '', options: [],
+                        hint: '', hintEg: '', seeds: ['shbefore', 'shafter']
+                    },
+                    combine: {
+                        name: '组合生图', beforeLabel: '原图', afterLabel: '组合后', switchLabel: '保留主图风格',
+                        promptTpl: '请将图1作为主图，将图2中的核心元素融入到主图中，保持主图的风格，自然不违和', optionTitle: '', options: [],
+                        hint: '可指定主图和融入元素，例如：', hintEg: '将图2中的餐具摆放到图1的餐桌上', seeds: ['cbbefore', 'cbafter']
+                    },
+                    general: {
+                        name: '万能生图（自定义）', beforeLabel: '原图', afterLabel: '生成后', switchLabel: '保留原图构图',
+                        promptTpl: '', optionTitle: '', options: [],
+                        hint: '描述越具体效果越好，例如：', hintEg: '白色背景上的护肤品瓶子，柔光，电商主图', seeds: ['gnbefore', 'gnafter']
+                    },
+                    scenic: {
+                        name: '商品效果图', beforeLabel: '原图', afterLabel: '效果图', switchLabel: '保留商品主体',
+                        promptTpl: '请将图片中的商品自然生成一张在【请输入使用场景】下使用的效果图，根据商品功能进行合理地添加元素', optionTitle: '', options: [],
+                        hint: '', hintEg: '', seeds: ['sibefore', 'siafter']
+                    },
+                    detail: {
+                        name: '商品详情图', beforeLabel: '原图', afterLabel: '详情图', switchLabel: '保留商品主体',
+                        promptTpl: '请将商品图片生成一张商品详情图，包含主图、场景图、功能展示图和细节图，商品核心卖点是【请输入卖点】，图片风格是【请输入风格】', optionTitle: '', options: [],
+                        hint: '', hintEg: '', seeds: ['dtbefore', 'dtafter']
+                    },
+                    poster: {
+                        name: '商品宣传图', beforeLabel: '原图', afterLabel: '宣传图', switchLabel: '保留商品主体',
+                        promptTpl: '请帮我生成一张宣传海报，要求【请输入您的海报要求】', optionTitle: '', options: [],
+                        hint: '', hintEg: '', seeds: ['pobefore', 'poafter']
+                    },
+                    print: {
+                        name: '商品印花', beforeLabel: '原图', afterLabel: '印花后', switchLabel: '保留商品主体',
+                        promptTpl: '', optionTitle: '', options: [],
+                        hint: '', hintEg: '', seeds: ['prbefore', 'prafter']
+                    },
+                    scene: {
+                        name: '背景替换', beforeLabel: '原图', afterLabel: '替换后', switchLabel: '保留商品主体',
+                        promptTpl: '请为商品生成{opt}的场景背景', optionTitle: '场景风格', options: ['简约白底', '家居场景', '户外自然', '节日氛围', '科技质感'],
+                        hint: '可补充场景细节，例如：', hintEg: '大理石台面，窗边自然光', seeds: ['scbefore', 'scafter']
+                    },
+                    erase: {
+                        name: '智能消除', beforeLabel: '消除前', afterLabel: '消除后', switchLabel: '保留原图画质',
+                        promptTpl: '请消除图中的{opt}', optionTitle: '消除对象', options: ['水印', '多余文字', '杂物', '路人'],
+                        hint: '可补充消除位置，例如：', hintEg: '消除右下角的水印', seeds: ['erbefore', 'erafter']
+                    },
+                    remove: {
+                        name: '元素消除', beforeLabel: '原图', afterLabel: '移除后', switchLabel: '保留原图背景',
+                        promptTpl: '请将图片中的【请输入需要移除的元素】彻底移除，且保持图片整体结构和背景完整不变',
+                        optionTitle: '', options: [],
+                        hint: '', hintEg: '', seeds: ['rmbefore', 'rmafter']
+                    },
+                    expand: {
+                        name: '无损扩图', beforeLabel: '原图', afterLabel: '扩图后', switchLabel: '保留原图风格',
+                        promptTpl: '请对图片进行扩图，原图片位于中心，向四周扩展约50%的区域，保留原图的风格、场景和主体，自然补全周围画面，并适当增加相关元素，使画面更丰富',
+                        optionTitle: '', options: [],
+                        hint: '可补充扩展内容，例如：', hintEg: '向右侧扩展，补充书架和围巾', seeds: ['exbefore', 'exafter']
+                    },
+                    model: {
+                        name: '商品模特', beforeLabel: '原图', afterLabel: '模特图', switchLabel: '保留商品主体',
+                        promptTpl: '请将图中商品放到一位模特手中，以自然姿势展示该产品，模特需要【请输入模特性别、年龄、特征等描述】', optionTitle: '', options: [],
+                        hint: '可修改模特特征，例如：', hintEg: '模特为25岁的亚洲女性，长发，微笑，穿白色衬衫', seeds: ['mdbefore', 'mdafter']
+                    },
+                    marketing: {
+                        name: '商品营销图', beforeLabel: '原图', afterLabel: '营销图', switchLabel: '保留商品主体',
+                        promptTpl: '请生成{opt}风格的商品营销图', optionTitle: '营销风格', options: ['促销爆款', '高端质感', '清新简约', '节日大促'],
+                        hint: '可补充卖点文案，例如：', hintEg: '突出72小时长效保湿', seeds: ['mkbefore', 'mkafter']
+                    }
+                },
+                tr: {
+                    uploads: [], prompt: '请将图中文案翻译为【英文】', optimize: true, keepLayout: true,
+                    count: 4, loading: false, results: [], mode: 'translate', opt: '英文', menuOpen: false,
+                    // 智能消除专属参数
+                    eraseItems: ['水印', '文字', 'logo', '头像', '二维码', '边框'], eraseRetry: false, eraseExtra: '',
+                    // 背景替换专属参数
+                    sceneMethod: '复制背景', sceneBg: '', sceneText: '',
+                    // 比例尺寸（所有功能通用）
+                    size: 1, sizeOpen: false, think: false, model: 1, modelOpen: false,
+                    // 商品营销图专属参数
+                    prTarget: '', prPattern: '', prArea: '', mkProduct: '', mkRef: '', mkItems: ['促销水印', '标题'], mkTitle: '', mkPoints: '', mkPlatform: 'Shopee'
+                },
+                trModels: ['DeepSeek', 'GPT', '通义千问'],
+                trSizes: [
+                    { ratio: '1:1', px: '816×816 px' }, { ratio: '1:1', px: '1024×1024 px' },
+                    { ratio: '2:3', px: '1024×1536 px' }, { ratio: '3:2', px: '1536×1024 px' },
+                    { ratio: '3:4', px: '1152×1536 px' }, { ratio: '4:3', px: '1536×1152 px' },
+                    { ratio: '9:16', px: '1152×2048 px' }, { ratio: '16:9', px: '2048×1152 px' },
+                    { ratio: '1:1', px: '2048×2048 px' }, { ratio: '2:3', px: '2048×3072 px' },
+                    { ratio: '3:2', px: '3072×2048 px' }
+                ],
+                mkUploads: [{ key: 'mkProduct', ref: 'mkProductFile', label: '商品原图' }, { key: 'mkRef', ref: 'mkRefFile', label: '参考营销图' }],
+                prAreas: ['商品正面左侧区域', '商品正面右侧区域', '商品正面中心区域', '铺满整件商品', '商品左侧装饰区域', '商品右侧装饰区域',
+                    '衣服左胸口', '衣服右胸口', '衣服中间', '铺满整件衣服', '衣服左手手臂', '衣服右手手臂'],
+                mkElements: ['促销水印', '标题', '品牌名', '版权水印', '图片水印'],
+                mkPlatforms: ['Shopee', 'Lazada', 'TikTok Shop', 'Amazon', 'Shopify'],
+                sceneMethods: ['复制背景', '智能背景', '文本描述'],
+                eraseOptions: ['水印', '文字', 'logo', '头像', '二维码', '边框'],
+                // 对话输入框：模型选择
+                selectedModel: 'Auto',
+                modelOptions: ['Auto', 'GPT', 'Claude', 'Gemini'],
+                // AI图片 功能入口
+                imageGroups: [
+                    { title: '智能抠图', icon: '▣', tools: [
+                        { name: '元素消除', icon: '◨', target: 'imageTranslate', mode: 'remove', desc: '一键去除背景，精准保留商品主体' },
+                        { name: '智能消除', icon: '✎', target: 'imageTranslate', mode: 'erase', desc: '轻松擦除干扰元素，让画面更干净' }
+                    ] },
+                    { title: '画质处理', icon: '⛶', tools: [
+                        { name: '超清修复', icon: '◩', target: 'imageTranslate', mode: 'sharpen', desc: '模糊图片快速变清晰，细节自然呈现' },
+                        { name: '无损扩图', icon: '⊞', target: 'imageTranslate', mode: 'expand', desc: '智能补全画面，轻松拓展构图空间' }
+                    ] },
+                    { title: '电商场景', icon: '✦', tools: [
+                        { name: '商品营销图', icon: '❋', target: 'imageTranslate', mode: 'marketing', desc: '生成平台风格营销图，突出卖点与促销信息' },
+                        { name: '商品效果图', icon: '✧', target: 'imageTranslate', mode: 'scenic', desc: '输入灵感描述，快速生成精美图片' },
+                        { name: '商品宣传图', icon: '✺', target: 'imageTranslate', mode: 'poster', desc: '输入海报要求，一键生成节日大促宣传海报' },
+                        { name: '商品详情图', icon: '❖', target: 'imageTranslate', mode: 'detail', desc: '一键生成含主图、场景图和细节图的详情图' }
+                    ] },
+                    { title: '图片生成', icon: '▧', tools: [
+                        { name: '商品换肤', icon: '◍', target: 'imageTranslate', mode: 'recolor', desc: '一键替换商品颜色，轻松展示更多款式' },
+                        { name: '背景替换', icon: '⇄', target: 'imageTranslate', mode: 'scene', desc: '保留商品主体，快速切换适配场景' },
+                        { name: '万能生图（自定义）', icon: '◫', target: 'imageTranslate', mode: 'general', desc: '局部重绘随心修改，创意效果快速实现' },
+                        { name: '组合生图', icon: '⧉', target: 'imageTranslate', mode: 'combine', desc: '多张图片元素自然融合，一键合成新画面' },
+                        { name: '商品印花', icon: '▤', target: 'imageTranslate', mode: 'print', desc: '图案自然贴合商品，快速预览成品效果' },
+                        { name: '图片翻译', icon: '文', target: 'imageTranslate', desc: '识别图中文字，一键翻译并保留原有版式' }
+                    ] },
+                    { title: '模特展示', icon: '♙', tools: [
+                        { name: '商品模特', icon: '☃', target: 'imageTranslate', mode: 'model', desc: '智能调整模特姿态，展示效果更自然' }
+                    ] },
+                    { title: 'AI视频', icon: '▶', tools: [
+                        { name: '视频生成', icon: '▶', target: 'video', desc: '上传商品图并输入提示词，一键生成商品短视频' }
+                    ] }
+                ],
+                // AI图片
+                imgStyles: ['写实','电商主图','日系小清新','赛博朋克','手绘插画','3D 渲染'],
+                ratios: ['1:1','3:4','4:3','16:9','9:16'],
+                // 选择模版弹窗：target 为 tr（生图页）或 vd（视频页）
+                tpl: { open: false, target: 'tr' },
+                // 去刊登：刊登编辑页
+                opt: { target: null, prompt: '' },
+                optCost: 10,
+                aiGen: { use: true, loading: false, model: 'GPT' },
+                aiModels: [{ label: 'GPT', value: 'GPT' }, { label: 'Gemini', value: 'Gemini' }, { label: '通义千问', value: '通义千问' }],
+                pub: { open: false, detail: '', attrs: [], categories: {}, keyword: '', current: '', anchor: 0, code: '', title: '', remark: '', weight: '', images: [], shopIds: [] },
+                pubAnchors: ['基本信息', '类目及属性', '图片及描述', '规格属性', '物流属性'],
+                // 去刊登：选择店铺弹窗
+                shopMax: 20,
+                shopDlg: { keyword: '', applied: '', onlyNew: false, selected: [], anchor: 'Shopee' },
+                shopPlatforms: [
+                    { name: 'Shopee', color: '#ee4d2d', shops: [
+                        { id: 's1', name: 'jushuitan.th', deployed: true }, { id: 's2', name: 'smarthai', deployed: false } ] },
+                    { name: 'Lazada', color: '#f0287d', shops: [ { id: 'l1', name: 'yLenovo Store', deployed: false } ] },
+                    { name: 'TikTok', color: '#111', shops: [ { id: 't1', name: 'SANDBOX_TH7683820501842446101', deployed: true } ] },
+                    { name: 'Shopss', color: '#4caf50', shops: [ { id: 'x1', name: '木框线上测试独立站', deployed: false } ] }
+                ],
+                // 生图记录弹窗
+                rec: {
+                    filter: '',
+                    groups: [
+                        { id: 1, title: '图片翻译', time: '2026/12/01 15:39', checked: false,
+                          images: [pic('rec1a', 400, 400), pic('rec1b', 400, 400)].map(url => ({ url, checked: false })) },
+                        { id: 2, title: '背景替换', time: '2026/11/30 10:12', checked: false,
+                          images: [pic('rec2a', 400, 400)].map(url => ({ url, checked: false })) },
+                        { id: 3, title: '元素消除', time: '2026/11/28 09:05', checked: false,
+                          images: [pic('rec3a', 400, 400), pic('rec3b', 400, 400), pic('rec3c', 400, 400)].map(url => ({ url, checked: false })) }
+                    ]
+                },
+                tplCustom: [
+                    { title: '白底主图（自用）', text: '请将商品放在纯白背景上，居中摆放，保留自然投影，适合平台主图' }
+                ],
+                tplSystemVideo: [
+                    { title: '环绕展示', text: '镜头缓慢环绕商品旋转，柔光下展示商品各个角度和细节' },
+                    { title: '推进特写', text: '镜头由远及近缓慢推进，聚焦商品细节，背景轻微虚化' },
+                    { title: '使用场景', text: '商品在【请输入场景】中被自然使用，画面温馨，镜头轻微移动' }
+                ],
+                // AI视频：视频生成
+                vd: {
+                    model: 0, modelOpen: false, uploads: [], prompt: '', duration: '5s', ratio: '1:1', quality: '768P', sound: true,
+                    loading: false, results: []
+                },
+                vdModels: [
+                    { name: 'MiniMax-H3', tag: '推荐', desc: '速度快，适合商品展示短视频', base: 25 },
+                    { name: 'Kling-2.1', tag: '', desc: '画面细腻，运动更自然', base: 40 },
+                    { name: 'Veo-3', tag: '', desc: '画质更高，生成耗时较长', base: 60 }
+                ],
+                vdDurations: ['5s', '10s'],
+                vdRatios: ['1:1', '16:9', '9:16', '4:3', '3:4'],
+                vdQualities: ['768P', '1080P'],
+                img: {
+                    prompt: '白色背景上的护肤品瓶子，柔光，高级质感，电商主图',
+                    style: '电商主图', ratio: '1:1', count: 4,
+                    uploads: [],
+                    loading: false, results: []
+                }
+            };
+        },
+        computed: {
+            trCheckedCount() { return this.tr.results.filter(r => r.checked).length; },
+            trAllChecked: {
+                get() { return this.tr.results.length > 0 && this.trCheckedCount === this.tr.results.length; },
+                set(v) { this.tr.results.forEach(r => { r.checked = v; }); }
+            },
+            pubShopTree() {
+                const kw = this.pub.keyword.trim().toLowerCase();
+                return this.shopPlatforms.map(p => ({
+                    ...p,
+                    shops: p.shops.filter(s => this.pub.shopIds.includes(s.id) && (!kw || s.name.toLowerCase().includes(kw)))
+                })).filter(p => p.shops.length);
+            },
+            // 当前选中店铺所属平台推荐的类目
+            pubCategory() {
+                const p = this.shopPlatforms.find(pl => pl.shops.some(s => s.id === this.pub.current));
+                return p ? (this.pub.categories[p.name] || '') : '';
+            },
+            pubShopNames() {
+                const names = [];
+                this.shopPlatforms.forEach(p => p.shops.forEach(s => { if (s.id === this.pub.current) { names.push(s.name); } }));
+                return names.join('');
+            },
+            shopGroups() {
+                const kw = this.shopDlg.applied.trim().toLowerCase();
+                return this.shopPlatforms.map(p => ({
+                    ...p,
+                    shops: p.shops.filter(s => (!kw || s.name.toLowerCase().includes(kw)) && (!this.shopDlg.onlyNew || !s.deployed))
+                })).filter(p => p.shops.length);
+            },
+            recFilterOptions() { return [...new Set(this.rec.groups.map(g => g.title))].map(t => ({ label: t, value: t })); },
+            recFiltered() { return this.rec.filter ? this.rec.groups.filter(g => g.title === this.rec.filter) : this.rec.groups; },
+            recCheckedCount() { return this.rec.groups.reduce((n, g) => n + g.images.filter(im => im.checked).length, 0); },
+            recTotalCount() { return this.rec.groups.reduce((n, g) => n + g.images.length, 0); },
+            recIndeterminate() { return this.recCheckedCount > 0 && this.recCheckedCount < this.recTotalCount; },
+            recAllChecked: {
+                get() { return this.recTotalCount > 0 && this.recCheckedCount === this.recTotalCount; },
+                set(v) { this.rec.groups.forEach(g => { g.checked = v; g.images.forEach(im => { im.checked = v; }); }); }
+            },
+            creditLeft() { return this.creditTotal - this.creditUsed; },
+            trMode() { return this.trModes[this.tr.mode]; },
+            trWide() { return ['general', 'scenic', 'detail', 'poster'].includes(this.tr.mode); },
+            trMaxUploads() { return ['detail', 'poster'].includes(this.tr.mode) ? 4 : 9; },
+            // 视频生成消耗：模型基础点数 × 时长 × 清晰度
+            vdCost() {
+                const base = this.vdModels[this.vd.model].base;
+                return Math.round(base * (this.vd.duration === '10s' ? 2 : 1) * (this.vd.quality === '1080P' ? 1.5 : 1));
+            },
+            // 系统模版：生图页列出当前支持的全部生图场景（取各功能的预填要求），视频页使用视频模版
+            tplSystem() {
+                if (this.tpl.target === 'vd') { return this.tplSystemVideo; }
+                const keys = ['translate', 'remove', 'sharpen', 'recolor', 'combine', 'scenic', 'detail', 'poster', 'model', 'expand', 'general'];
+                return keys.map((k) => ({
+                    title: this.trModes[k].name,
+                    text: this.trModes[k].promptTpl || '请描述你想生成的画面，例如：白色背景上的护肤品瓶子，柔光，电商主图'
+                }));
+            },
+            trSize() { return this.trSizes[this.tr.size]; },
+            // 生成消耗：智能消除每张 10 点，其余按数量每张 20 点
+            trCost() { return this.tr.mode === 'erase' ? 10 : this.tr.count * ((this.trWide || ['marketing', 'scene', 'print'].includes(this.tr.mode)) ? 10 : 20); },
+            // 生图要求镜像文本：转义后把【】及其内容包成蓝色；末尾补空格避免换行时高度错位
+            trPromptHtml() {
+                const esc = this.tr.prompt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return esc.replace(/【[^】]*】/g, '<span class="ph">$&</span>') + '\u200b';
+            },
+            trDemo() {
+                const seeds = this.trMode.seeds;
+                return { before: pic(seeds[0], 400, 400), after: pic(seeds[1], 400, 400) };
+            },
+            onlineMcpCount() { return this.mcpServers.filter((server) => server.enabled).length; },
+            mcpToolCount() {
+                return this.mcpServers
+                    .filter((server) => server.enabled)
+                    .reduce((count, server) => count + server.tools.length, 0);
+            }
+        },
+        methods: {
+            toast(msg) {
+                if (this.$message) { this.$message.info(msg); }
+                else { console.log(msg); }
+            },
+            // AI 数据分析
+            useAnalysisPreset(item) {
+                this.analysis.question = `${item.title}：${item.desc}`;
+                this.runAnalysis();
+            },
+            runAnalysis() {
+                const question = this.analysis.question.trim();
+                if (!question) { this.toast('请输入需要分析的问题'); return; }
+                // 提问即写入历史对话，并跳转到历史对话页显示问与答
+                this.recordHistory('数据', 'analysis', question);
+                this.enterChat('analysis');
+                this.analysis.question = '';
+                this.analysis.loading = true;
+                this.analysis.result = false;
+                this.analysis.lastQuestion = question;
+                const token = this.chatReqSeq;
+                setTimeout(() => {
+                    if (token !== this.chatReqSeq) { return; }
+                    this.analysis.loading = false;
+                    this.analysis.result = true;
+                    this.consumeCredit(8);
+                    this.toast('数据分析完成');
+                }, 1200);
+            },
+            // 通过导航进入页面：退出历史回显模式，恢复完整页面
+            goView(name) {
+                this.view = name;
+                this.activeHistoryId = null;
+            },
+            // 进入历史对话页
+            enterChat(type) {
+                this.chatType = type;
+                this.chatInput = '';
+                this.view = 'chat';
+            },
+            // 历史对话页底部提问：按当前对话类型继续提问
+            sendChat() {
+                const text = this.chatInput.trim();
+                if (!text) { this.toast('请输入问题'); return; }
+                if (this.chatType === 'analysis') {
+                    this.analysis.question = text;
+                    this.runAnalysis();
+                    return;
+                }
+                this.service.question = text;
+                this.askService();
+            },
+            // 历史对话：新增记录并设为当前对话
+            addHistory(tag, view, title) {
+                const id = ++this.historySeq;
+                this.chatHistory.unshift({ id, tag, view, title });
+                this.activeHistoryId = id;
+            },
+            // 开启新对话：进入智能客服并清空当前问答
+            startNewChat() {
+                this.chatReqSeq++;
+                this.enterChat('service');
+                this.service.question = '';
+                this.service.loading = false;
+                this.service.answer = false;
+                this.service.lastQuestion = '';
+                // 页面只保留底部输入框；已有空白新对话时不重复创建
+                if (!this.isEmptyNewChatActive()) {
+                    const id = ++this.historySeq;
+                    this.chatHistory.unshift({ id, tag: '客服', view: 'service', title: '新对话', empty: true });
+                    this.activeHistoryId = id;
+                }
+                this.toast('已开启新对话');
+            },
+            // 当前选中的是否为尚未提问的新对话
+            isEmptyNewChatActive() {
+                const item = this.chatHistory.find((x) => x.id === this.activeHistoryId);
+                return !!(item && item.empty);
+            },
+            // 提问时写入历史：空白新对话直接改名，否则新增一条
+            recordHistory(tag, view, title) {
+                const item = this.chatHistory.find((x) => x.id === this.activeHistoryId);
+                if (item && item.empty && item.view === view) {
+                    item.title = title;
+                    item.empty = false;
+                    return;
+                }
+                this.addHistory(tag, view, title);
+            },
+            // 打开历史对话：回显问题与答案，不重复记录、不扣算力
+            openHistory(item) {
+                this.chatReqSeq++;
+                this.enterChat(item.view);
+                this.activeHistoryId = item.id;
+                if (item.view === 'analysis') {
+                    this.analysis.question = item.title;
+                    this.analysis.lastQuestion = item.title;
+                    this.analysis.loading = false;
+                    this.analysis.result = true;
+                    return;
+                }
+                if (item.empty) {
+                    this.service.question = '';
+                    this.service.lastQuestion = '';
+                    this.service.loading = false;
+                    this.service.answer = false;
+                    return;
+                }
+                const result = this.buildServiceResult(item.title);
+                this.service.question = item.title;
+                this.service.lastQuestion = item.title;
+                this.service.answerTitle = result.title;
+                this.service.answerText = result.answer;
+                this.service.steps = result.steps;
+                this.service.path = result.path;
+                this.service.loading = false;
+                this.service.answer = true;
+            },
+            // 根据问题匹配 FAQ，未匹配时返回通用建议
+            buildServiceResult(question, faq) {
+                const matchedFaq = faq || this.serviceFaqs.find((item) =>
+                    question.includes(item.title) || item.title.includes(question));
+                return matchedFaq || {
+                    title: '问题处理建议',
+                    answer: '已根据产品知识库整理出通用排查方式。由于问题描述较为宽泛，建议补充所属模块、当前操作步骤和页面提示。',
+                    steps: ['确认当前使用的功能模块和账号权限。', '记录操作步骤、异常时间和页面提示信息。', '在帮助中心查询对应模块，或通过问题反馈提交详细信息。'],
+                    path: '帮助中心 > 产品使用指南'
+                };
+            },
+            // 智能客服
+            useServiceFaq(faq) {
+                this.service.question = faq.title;
+                this.askService(faq);
+            },
+            askService(faq) {
+                const question = this.service.question.trim();
+                if (!question) { this.toast('请输入需要咨询的问题'); return; }
+                // 提问即写入历史对话，并跳转到历史对话页显示问与答
+                this.recordHistory('客服', 'service', question);
+                this.enterChat('service');
+                this.service.question = '';
+                this.service.loading = true;
+                this.service.answer = false;
+                this.service.lastQuestion = question;
+                const token = this.chatReqSeq;
+                setTimeout(() => {
+                    if (token !== this.chatReqSeq) { return; }
+                    const result = this.buildServiceResult(question, faq);
+                    this.service.answerTitle = result.title;
+                    this.service.answerText = result.answer;
+                    this.service.steps = result.steps;
+                    this.service.path = result.path;
+                    this.service.loading = false;
+                    this.service.answer = true;
+                    this.consumeCredit(2);
+                    this.toast('已生成问题解答');
+                }, 900);
+            },
+            // MCP 连接中心
+            openMcpDialog() {
+                this.mcpForm = { name: '', url: '', token: '' };
+                this.$nextTick(() => { this.$refs.mcpDialog.show(); });
+            },
+            saveMcpServer() {
+                if (!this.mcpForm.name.trim()) { this.toast('请输入服务名称'); return; }
+                if (!this.mcpForm.url.trim()) { this.toast('请输入服务地址'); return; }
+                const id = Math.max(...this.mcpServers.map((server) => server.id)) + 1;
+                this.mcpServers.unshift({
+                    id,
+                    name: this.mcpForm.name.trim(),
+                    shortName: 'MCP',
+                    desc: this.mcpForm.url.trim(),
+                    color: 'linear-gradient(135deg,#ff8a3c,#ffb45e)',
+                    enabled: true,
+                    testing: false,
+                    version: '1.0.0',
+                    tools: ['查询资源', '执行操作', '获取状态']
+                });
+                this.$refs.mcpDialog.hide();
+                this.toast('MCP 服务连接成功');
+            },
+            toggleMcpTools(server) {
+                this.expandedMcpId = this.expandedMcpId === server.id ? null : server.id;
+            },
+            testMcp(server) {
+                if (!server.enabled) { this.toast('请先启用该 MCP 服务'); return; }
+                server.testing = true;
+                setTimeout(() => {
+                    server.testing = false;
+                    this.toast(`${server.name}连接正常，已发现 ${server.tools.length} 个工具`);
+                }, 900);
+            },
+            // 消耗算力
+            consumeCredit(cost) {
+                this.creditUsed += cost;
+            },
+            // 上传：AI图片的参考图（支持多选）
+            onImgUpload(e) {
+                const files = Array.from(e.target.files || []);
+                files.forEach((f) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => { this.img.uploads.push(ev.target.result); };
+                    reader.readAsDataURL(f);
+                });
+                e.target.value = '';
+            },
+            // 对话输入框：上传文件（原型仅提示）
+            uploadFile() {
+                this.toast('原型演示：上传文件');
+            },
+            // 智能客服：转人工（原型仅提示）
+            transferToHuman() {
+                this.toast('正在为你转接人工客服…');
+            },
+            // 图片翻译：上传图片（最多 9 张）
+            onTrUpload(e) {
+                const files = Array.from(e.target.files || []);
+                const left = this.trMaxUploads - this.tr.uploads.length;
+                if (files.length > left) { this.toast('最多上传 ' + this.trMaxUploads + ' 张图片'); }
+                files.slice(0, left).forEach((f) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => { this.tr.uploads.push(ev.target.result); };
+                    reader.readAsDataURL(f);
+                });
+                e.target.value = '';
+            },
+            // 商品营销图：上传商品原图 / 参考营销图
+            onMkUpload(key, e) {
+                const f = (e.target.files || [])[0];
+                if (f) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => { this.tr[key] = ev.target.result; };
+                    reader.readAsDataURL(f);
+                }
+                e.target.value = '';
+            },
+            // 背景替换：上传参考背景图
+            onTrBgUpload(e) {
+                const f = (e.target.files || [])[0];
+                if (f) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => { this.tr.sceneBg = ev.target.result; };
+                    reader.readAsDataURL(f);
+                }
+                e.target.value = '';
+            },
+            // 背景替换：示例参考背景缩略图
+            sceneTplUrl(n) { return pic('scenetpl' + n, 200, 200); },
+            // 比例尺寸：选择并收起下拉
+            pickTrSize(s) {
+                this.tr.size = this.trSizes.indexOf(s);
+                this.tr.sizeOpen = false;
+            },
+            // 比例图标：按比例画出小矩形
+            ratioIconStyle(ratio) {
+                const [w, h] = ratio.split(':').map(Number);
+                const max = 16;
+                return w >= h
+                    ? { width: max + 'px', height: Math.round(max * h / w) + 'px' }
+                    : { width: Math.round(max * w / h) + 'px', height: max + 'px' };
+            },
+            // 图片翻译页：按当前功能和选项生成预填的生图要求
+            buildTrPrompt() {
+                return this.trMode.promptTpl.replace('{opt}', this.tr.opt);
+            },
+            // 顶部下拉切换功能：更新标题、预填要求和选项，清空上一次结果
+            switchTrMode(key) {
+                this.tr.mode = key;
+                this.tr.opt = this.trModes[key].options[0] || '';
+                this.tr.prompt = this.buildTrPrompt();
+                this.tr.optimize = !['general', 'scenic', 'detail', 'poster'].includes(key);
+                this.tr.results = [];
+                this.tr.loading = false;
+                this.tr.menuOpen = false;
+            },
+            // 选择功能选项（翻译语言、场景风格等）
+            pickTrOpt(opt) {
+                this.tr.opt = opt;
+                this.tr.prompt = this.buildTrPrompt();
+            },
+            // AI写作：需先上传图片
+            aiWrite(target) {
+                const uploads = target === 'vd' ? this.vd.uploads : this.tr.uploads;
+                if (!uploads.length) { this.toast('请先上传图片'); return; }
+                this.toast('原型演示：AI 写作');
+            },
+            // 选择模版：打开弹窗
+            // 去刊登：选择店铺
+            openShopDialog() {
+                if (!this.tr.results.length) { this.toast('暂无生成结果，请先生成图片'); return; }
+                if (!this.trCheckedCount) { this.toast('请先勾选要刊登的图片'); return; }
+                this.$refs.shopDialog.show();
+            },
+            toggleShop(s) {
+                const sel = this.shopDlg.selected;
+                const i = sel.indexOf(s.id);
+                if (i > -1) { sel.splice(i, 1); return; }
+                if (sel.length >= this.shopMax) { this.toast('最多选择 ' + this.shopMax + ' 家店铺'); return; }
+                sel.push(s.id);
+            },
+            toggleShopGroup(p, checked) {
+                const sel = this.shopDlg.selected;
+                if (!checked) { p.shops.forEach(s => { const i = sel.indexOf(s.id); if (i > -1) { sel.splice(i, 1); } }); return; }
+                for (const s of p.shops) {
+                    if (sel.includes(s.id)) { continue; }
+                    if (sel.length >= this.shopMax) { this.toast('最多选择 ' + this.shopMax + ' 家店铺'); return; }
+                    sel.push(s.id);
+                }
+            },
+            gotoShopGroup(name) {
+                this.shopDlg.anchor = name;
+                const el = document.getElementById('shop-grp-' + name);
+                if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            },
+            confirmShops() {
+                if (!this.shopDlg.selected.length) { this.toast('请至少选择一家店铺'); return; }
+                // 带入刚生成的图片到商品图片（最多 12 张）
+                this.pub.images = this.tr.results.filter(r => r.checked).map(r => r.after).filter(Boolean).slice(0, 12);
+                this.pub.shopIds = this.shopDlg.selected.slice();
+                this.pub.current = this.pub.shopIds[0];
+                this.pub.keyword = '';
+                this.pub.anchor = 0;
+                this.$refs.shopDialog.hide();
+                this.pub.open = true;
+                // 进入刊登编辑页时先询问是否用 AI 识图生成标题与详情
+                this.aiGen.use = true;
+                this.aiGen.loading = false;
+                this.$nextTick(() => { this.$refs.aiGenDialog.show(); });
+            },
+            confirmAiGen() {
+                if (!this.aiGen.use) { this.$refs.aiGenDialog.hide(); return; }
+                const kw = this.$refs.aiKw ? this.$refs.aiKw.innerText.trim() : '';
+                if (!kw) { this.toast('请输入关键词，描述商品特征'); return; }
+                this.aiGen.loading = true;
+                setTimeout(() => {
+                    this.aiGen.loading = false;
+                    // 提取用户补充的特征描述（去掉固定提示语和蓝色占位提示）
+                    const hint = this.$refs.aiKw ? (this.$refs.aiKw.querySelector('.ai-kw-hint') || {}).innerText : '';
+                    let feature = kw.replace('请根据商品图片识图 生成商品标题 商品详情', '').replace(hint || '', '').replace(/[【】]/g, '').trim();
+                    const hasFeature = !!feature;
+                    feature = feature || '材质舒适、做工精细';
+                    this.pub.code = this.pub.code || ('AI' + Date.now().toString().slice(-8));
+                    this.pub.title = '2026新款 简约百搭 ' + feature.slice(0, 12) + ' 时尚单品 多场景适用';
+                    this.pub.remark = 'AI识图生成（' + this.aiGen.model + '），请核对后发布';
+                    this.pub.detail = '【商品卖点】根据商品图片识别，' + feature + '，款式简约百搭，适合日常通勤、户外出行等多种使用场景。\n【商品参数】' + (hasFeature ? '按您的描述生成' : '材质：以实物为准') + '。';
+                    this.pub.attrs = [{ k: '材质', v: hasFeature ? feature.slice(0, 8) : '棉质' }, { k: '风格', v: '简约' }, { k: '适用场景', v: '日常' }];
+                    // 按各平台推荐类目
+                    this.pub.categories = { Shopee: '女装 > 上衣 > T恤', Lazada: '女士时尚 > 服装 > 上衣', TikTok: '女装与内衣 > 女士上衣 > T恤', Shopss: '服饰 > 女装 > 上衣' };
+                    this.consumeCredit(5);
+                    this.$refs.aiGenDialog.hide();
+                    this.toast('已生成商品资料，并推荐类目');
+                }, 1200);
+            },
+            gotoPubSec(i) {
+                this.pub.anchor = i;
+                const el = document.getElementById('pub-sec-' + i);
+                if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            },
+            savePub() {
+                if (!this.pub.code.trim()) { this.toast('请输入款式编码'); return; }
+                if (!this.pub.title.trim()) { this.toast('请输入商品标题'); return; }
+                if (!this.pub.images.length) { this.toast('请至少保留一张商品图片'); return; }
+                this.toast('商品已保存');
+            },
+            // 生图记录
+            openRecordDialog() { this.$refs.recordDialog.show(); },
+            syncRecGroup(g) { g.images.forEach(im => { im.checked = g.checked; }); },
+            editRecordImages() {
+                if (!this.recCheckedCount) { this.toast('请先选择图片'); return; }
+                this.toast('原型演示：编辑图片');
+            },
+            // 单张结果：优化（对该图再次优化，替换原结果，消耗 10 点）
+            optimizeResult(r) {
+                if (r.optimizing) { return; }
+                this.opt.target = r;
+                this.opt.prompt = '';
+                this.$refs.optDialog.show();
+            },
+            // AI优化弹框：提交
+            submitOptimize() {
+                const r = this.opt.target;
+                if (!r) { return; }
+                if (!this.opt.prompt.trim()) { this.toast('请输入优化要求'); return; }
+                if (this.creditLeft < this.optCost) { this.toast('算力不足，请先充值'); return; }
+                r.optimizing = true;
+                this.$refs.optDialog.hide();
+                setTimeout(() => {
+                    r.after = pic('tropt' + Date.now(), 400, 400);
+                    r.optimizing = false;
+                    this.consumeCredit(this.optCost);
+                    this.toast('图片优化完成');
+                }, 1200);
+            },
+            // 单张结果：保存
+            saveOneResult(r, target) {
+                this.toast(target === 'space' ? '已保存至图片空间' : '已保存至本地');
+            },
+            // 顶部栏保存：保存当前生成结果
+            saveTrResults(target) {
+                if (!this.tr.results.length) { this.toast('暂无生成结果，请先生成图片'); return; }
+                this.toast('已保存 ' + this.tr.results.length + ' 张图片' + (target === 'space' ? '至图片空间' : '至本地'));
+            },
+            saveRecordImages(target) {
+                if (!this.recCheckedCount) { this.toast('请先选择图片'); return; }
+                this.toast('已保存 ' + this.recCheckedCount + ' 张图片' + (target === 'space' ? '至图片空间' : '至本地'));
+            },
+            openTemplateDialog(target) {
+                this.tpl.target = target;
+                this.tpl.open = true;
+            },
+            // 选择模版：应用到当前提示词
+            applyTemplate(t) {
+                if (this.tpl.target === 'vd') { this.vd.prompt = t.text; }
+                else { this.tr.prompt = t.text; }
+                this.tpl.open = false;
+                this.toast('已应用模版：' + t.title);
+            },
+            // 自定义模版：将当前提示词保存
+            saveCurrentAsTemplate(target) {
+                if (target) { this.tpl.target = target; }
+                const text = (this.tpl.target === 'vd' ? this.vd.prompt : this.tr.prompt).trim();
+                if (!text) { this.toast('请先输入提示词'); return; }
+                this.tplCustom.unshift({ title: text.slice(0, 10), text });
+                this.toast('已保存为自定义模版');
+            },
+            // 图片翻译：生成
+            genTranslate() {
+                if (this.tr.mode === 'print') {
+                    if (!this.tr.prTarget) { this.toast('请先上传目标图片'); return; }
+                    if (!this.tr.prPattern) { this.toast('请先上传印花'); return; }
+                    if (!this.tr.prArea) { this.toast('请选择印花区域'); return; }
+                }
+                if (this.tr.mode === 'marketing') {
+                    if (!this.tr.mkProduct) { this.toast('请先上传商品原图'); return; }
+                    if (this.tr.mkItems.includes('标题') && !this.tr.mkTitle.trim()) { this.toast('请输入标题'); return; }
+                }
+                if (!this.tr.uploads.length && this.tr.mode !== 'general' && this.tr.mode !== 'marketing' && this.tr.mode !== 'print') { this.toast('请先上传图片'); return; }
+                const isErase = this.tr.mode === 'erase';
+                const isScene = this.tr.mode === 'scene';
+                if (isErase && !this.tr.eraseItems.length) { this.toast('请至少选择一项消除内容'); return; }
+                if (isScene && this.tr.sceneMethod === '复制背景' && !this.tr.sceneBg) { this.toast('请先上传参考背景'); return; }
+                if (isScene && this.tr.sceneMethod === '文本描述' && !this.tr.sceneText.trim()) { this.toast('请输入背景描述'); return; }
+                const isPrint = this.tr.mode === 'print';
+                if (!isErase && !isScene && !isPrint && !this.tr.prompt.trim()) { this.toast('请输入生图要求'); return; }
+                const cost = this.trCost;
+                if (this.creditLeft < cost) { this.toast('算力不足，请先充值'); return; }
+                const total = isErase ? 1 : this.tr.count;
+                this.tr.loading = true;
+                this.tr.results = [];
+                setTimeout(() => {
+                    const stamp = Date.now();
+                    this.tr.results = Array.from({ length: total }, (_, i) => ({
+                        before: this.tr.mode === 'marketing' ? this.tr.mkProduct : (this.tr.mode === 'print' ? this.tr.prTarget : (this.tr.uploads.length ? this.tr.uploads[i % this.tr.uploads.length] : '')),
+                        after: pic('trres' + stamp + i, 400, 400),
+                        checked: false
+                    }));
+                    this.tr.loading = false;
+                    this.consumeCredit(cost);
+                    this.toast(this.trMode.name + '完成');
+                }, 1500);
+            },
+            // 视频生成：上传素材图片
+            onVdUpload(e) {
+                const f = (e.target.files || [])[0];
+                if (f) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => { this.vd.uploads = [ev.target.result]; };
+                    reader.readAsDataURL(f);
+                }
+                e.target.value = '';
+            },
+            // 视频生成：选择模型
+            pickVdModel(i) {
+                this.vd.model = i;
+                this.vd.modelOpen = false;
+            },
+            // 视频生成：生成
+            genVideo() {
+                if (!this.vd.uploads.length) { this.toast('请先上传素材图片'); return; }
+                if (!this.vd.prompt.trim()) { this.toast('请输入提示词'); return; }
+                if (this.creditLeft < this.vdCost) { this.toast('算力不足，请先充值'); return; }
+                this.vd.loading = true;
+                this.vd.results = [];
+                setTimeout(() => {
+                    this.vd.results = [{ cover: this.vd.uploads[0], duration: this.vd.duration, ratio: this.vd.ratio, quality: this.vd.quality }];
+                    this.vd.loading = false;
+                    this.consumeCredit(this.vdCost);
+                    this.toast('视频生成完成');
+                }, 2000);
+            },
+            // AI图片：点击功能卡片（AI文生图进入生成页，其余为原型提示）
+            openImageTool(tool) {
+                if (tool.target) {
+                    if (tool.target === 'imageTranslate') { this.switchTrMode(tool.mode || 'translate'); }
+                    this.view = tool.target;
+                    return;
+                }
+                this.toast('原型演示：' + tool.name);
+            },
+            // AI图片
+            genImage() {
+                if (!this.img.uploads.length) { this.toast('请先上传商品图'); return; }
+                if (!this.img.prompt) { this.toast('请输入画面描述'); return; }
+                this.img.loading = true;
+                this.img.results = [];
+                setTimeout(() => {
+                    const n = this.img.count;
+                    this.img.results = Array.from({ length: n }, (_, i) =>
+                        ({ url: pic('gen' + Date.now() + i, 400, 400) }));
+                    this.img.loading = false;
+                    this.consumeCredit(n * 20);
+                    this.toast('生成完成');
+                }, 1500);
+            },
+        }
+    });
+
+    // JUI 组件库为异步加载，需等它就绪后再挂载，避免组件未注册导致的空白
+    function mountApp() {
+        if (window.__appMounted) { return; }
+        window.__appMounted = true;
+        const app = createApp(appOptions);
+        if (window.jUi) { app.use(window.jUi); }
+        // 简易 $message 兜底（原型用，避免未定义报错）
+        app.config.globalProperties.$message = window.jUi && window.jUi.JMessage
+            ? window.jUi.JMessage
+            : { info: (m) => console.log(m) };
+        app.mount('#app');
+    }
+
+    if (window.jUi) {
+        mountApp();
+    } else {
+        const juiScript = document.getElementById('JUI');
+        juiScript.addEventListener('load', mountApp);
+        // 兜底：即使 JUI 加载失败，也先把页面挂起来（组件样式可能不全，但不白屏）
+        setTimeout(() => { if (!window.__appMounted) { mountApp(); } }, 3000);
+    }
+</script>
+</body>
+</html>
