@@ -2,6 +2,10 @@
 shedou@jushuitan.com
 Jst!QzPm@RFV123%
 
+https://shopify.dev/docs/api/admin-rest
+shengtu@jushuitan.com
+Jst!QzPm@RFV123%
+
 5bc96e55e06e2a9bd824cf1ca2c1ed24
 77949bcb3ab721927afbba8b92da0829
 
