@@ -1,4 +1,22 @@
 
+ShopId:21108045 and (Action:GetItem or Action:"UploadInventory") and BizKey:15516146433
+
+| 时间                  | Action             | 结果           | dropshipping | 10003 | 10005 | 合计           |
+| ------------------- | ------------------ | ------------ | ------------ | ----- | ----- | ------------ |
+| 12-02 03:04         | GetItem            | 成功           | 0            | 0     | 0     | 0            |
+| 12-02 03:13         | UploadInventory    | 成功           | 0            | 50    | 0     | 推送 50        |
+| 12-02 03:18         | UploadInventory    | 成功           | 0            | 50    | 0     | 推送 50        |
+| 12-02 03:19         | UploadInventory    | ApiCallLimit | 0            | 50    | 0     | 推送 50        |
+| 12-02 03:20         | GetItem（列表页手动）     | 成功           | 50           | 50    | 0     | quantity 100 |
+| 12-02 06:18         | GetItem            | 成功           | 50           | 50    | 0     | 100          |
+| 12-02 07:19 到 07:20 | UploadInventory ×3 | 成功           | 50           | 50    | 0     | 推送 100       |
+| 12-02 07:21         | UploadInventory    | ApiCallLimit | 50           | 50    | 0     | 推送 100       |
+| 12-02 07:31         | GetItem            | 成功           | 100          | 50    | 19    | quantity 169 |
+| 12-02 19:21         | GetItem            | 成功           | 0            | 50    | 19    | quantity 69  |
+| 12-06 02:06         | UploadInventory    | 成功           | 50           | 50    | 0     | 推送 100       |
+| 12-06 02:11         | GetItem            | 成功           | 0            | 50    | 0     | quantity 50  |
+
+
 ![[Pasted image 20260918100245.png]]
 
 lz create:
