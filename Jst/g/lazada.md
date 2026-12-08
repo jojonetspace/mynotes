@@ -17,6 +17,19 @@ ShopId:21108045 and (Action:GetItem or Action:"UploadInventory") and BizKey:1551
 | 12-06 02:11         | GetItem            | 成功           | 0            | 50    | 0     | quantity 50  |
 
 
+| 本地时间          | 客户操作                               | 接口动作（UTC）                                               | 结果                                                |
+| ------------- | ---------------------------------- | ------------------------------------------------------- | ------------------------------------------------- |
+| 10:52         | 批量编辑（B-ST7963GD 预售），整品发布           | 02:53 UpdateItem + UploadInventory，成功                   | dropshipping 为 0，正常                               |
+| 11:00:44      | 批量编辑（C-ST8554BK 预售），整品发布           | 03:00 同上，成功                                             | 正常                                                |
+| 11:01:10      | 批量编辑（预售），整品发布                      | 03:01:12 UpdateItem 成功，Upload 被限流                       | 发布失败，dropshipping 被写成非零                           |
+| 11:01:46      | 批量编辑库存：C-ST8554BK 0→50（10003），库存发布 | 03:01:47 只调 UploadInventory                             | 成功，覆盖回 0，正常                                       |
+| 11:13:01      | 批量编辑库存：A-ST9544GY 0→50（10003），库存发布 | 03:13 只调 UploadInventory                                | 成功，正常                                             |
+| 11:18:26      | 批量编辑（预售），整品发布                      | 03:18:31 UpdateItem（quantity=50）+ Upload 成功             | dropshipping 0，正常                                 |
+| 11:19:29      | 批量编辑（C-ST8554BK 预售），整品发布           | 03:19:33 UpdateItem（quantity=50）成功，Upload 被限流           | 发布失败，dropshipping 留下 50                           |
+| 11:20:00      | 点“手动更新商品”（同步）                      | 03:20 GetItem                                           | 本地 A-ST9544GY 50→100、A-ST8553SI 100→200，这就是你截图里的值 |
+| 15:19 到 15:21 | 2.5 分钟内连续整品发布 4 次（预售、属性）           | 07:19 到 07:21 UpdateItem（quantity=100）+ Upload，最后 一次被限流 | 15:34 下载到 dropshipping=100，库存 169、300、487         |
+| 12-06 10:06   | 批量编辑（A-ST8553SI 预售），整品发布           | 02:06 UpdateItem + Upload 成功                            | 02:11 平台 dropshipping 为 0                         |
+
 ![[Pasted image 20260918100245.png]]
 
 lz create:
