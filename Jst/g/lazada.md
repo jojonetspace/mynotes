@@ -1,4 +1,4 @@
-
+14026734
 ShopId:21108045 and (Action:GetItem or Action:"UploadInventory") and BizKey:15516146433
 
 | 时间                  | Action             | 结果           | dropshipping | 10003 | 10005 | 合计           |
