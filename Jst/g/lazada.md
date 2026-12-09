@@ -29,6 +29,86 @@ ShopId:21108045 and (Action:GetItem or Action:"UploadInventory") and BizKey:1551
 | 11:20:00      | 点“手动更新商品”（同步）                      | 03:20 GetItem                                           | 本地 A-ST9544GY 50→100、A-ST8553SI 100→200，这就是你截图里的值 |
 | 15:19 到 15:21 | 2.5 分钟内连续整品发布 4 次（预售、属性）           | 07:19 到 07:21 UpdateItem（quantity=100）+ Upload，最后 一次被限流 | 15:34 下载到 dropshipping=100，库存 169、300、487         |
 | 12-06 10:06   | 批量编辑（A-ST8553SI 预售），整品发布           | 02:06 UpdateItem + Upload 成功                            | 02:11 平台 dropshipping 为 0                         |
+![[Pasted image 20261209183435.png]]
+
+日志：
+[
+  {
+    "rn__": 1,
+    "log_id": 965148,
+    "created": "2026-12-09 15:21:49",
+    "creator__name": 0,
+    "action_type__listinglogactiontype": "更新",
+    "action_name": "下载更新商品",
+    "data_display": "plf_modified:2026-12-08 20:55:50→2026-12-09 15:05:57\nlast_plf_modified:2026-12-08 20:55:50→2026-12-09 15:05:57\nHLBDFH 属性值:3.5L.→Capacity:3.5L.;\nHLBDFH@1 属性值:2L.→Capacity:2L.;\nKW39572WH 属性值:1.5L→Capacity:1.5L;\nKW39570WH 属性值:2L→Capacity:2L;\nKW39571WH 属性值:3.5L→Capacity:3.5L;",
+    "action_type": "ItemUpdate"
+  },
+  {
+    "rn__": 2,
+    "log_id": 964943,
+    "created": "2026-12-09 15:05:49",
+    "creator__name": "王春梅-海螺运营B组",
+    "action_type__listinglogactiontype": "更新发布",
+    "action_name": "商品发布成功",
+    "data_display": "",
+    "creator": 19159216,
+    "action_type": "PublishUpdate"
+  },
+  {
+    "rn__": 3,
+    "log_id": 964940,
+    "created": "2026-12-09 15:05:48",
+    "creator__name": "王春梅-海螺运营B组",
+    "action_type__listinglogactiontype": "提交发布",
+    "action_name": "提交发布成功",
+    "data_display": "",
+    "creator": 19159216,
+    "action_type": "PublishSubmit"
+  },
+  {
+    "rn__": 4,
+    "log_id": 964939,
+    "created": "2026-12-09 15:05:48",
+    "creator__name": "王春梅-海螺运营B组",
+    "action_type__listinglogactiontype": "更新",
+    "action_name": "批量编辑商品",
+    "data_display": "HLBDFH 属性值:Capacity:3.5L.;→3.5L.\nHLBDFH@1 属性值:Capacity:2L.;→2L.\nKW39572WH 属性值:Capacity:1.5L;→1.5L\nKW39570WH 属性值:Capacity:2L;→2L\nKW39571WH 属性值:Capacity:3.5L;→3.5L",
+    "creator": 19159216,
+    "action_type": "ItemUpdate"
+  },
+  {
+    "rn__": 5,
+    "log_id": 964737,
+    "created": "2026-12-09 15:01:59",
+    "creator__name": "王春梅-海螺运营B组",
+    "action_type__listinglogactiontype": "更新",
+    "action_name": "刊登补全数据",
+    "data_display": "视频:(空)→https://cloud.video.lazada.com/play/u/590638/p/1/e/6/t/1/d/l...\nmedia_info.video_id:(空)→8000139750779\n视频封面:(空)→[图片]Sb4cdf2c557c348b4822e725dc3dca7beB.png\nhas_wholesale:(空)→False\nis_listing_edited:(空)→True\nlast_plf_modified:(空)→2026-12-08 20:55:50\nKW39571WH stock_qty:3→0\nKW39571WH location_stocks[1].stock:3→0",
+    "creator": 19159216,
+    "action_type": "ItemUpdate"
+  },
+  {
+    "rn__": 6,
+    "log_id": 380287,
+    "created": "2026-10-18 14:13:31",
+    "creator__name": 0,
+    "action_type__listinglogactiontype": "更新",
+    "action_name": "下载更新商品",
+    "data_display": "plf_modified:2026-09-29 20:45:17→2026-10-18 14:07:21\nKW39572WH special_price_data.special_price:975→994\nKW39571WH special_price_data.special_price:1347→1373\nKW39570WH stock_qty:36→35\nKW39570WH special_price_data.special_price:1134→1156\nKW39570WH lazada_warehouse_stocks[3].quantity:36→35",
+    "action_type": "ItemUpdate"
+  },
+  {
+    "rn__": 7,
+    "log_id": 291169,
+    "created": "2026-10-15 09:23:04",
+    "creator__name": 0,
+    "action_type__listinglogactiontype": "新增",
+    "action_name": "下载新增商品",
+    "data_display": "",
+    "action_type": "ItemNew"
+  }
+]
+
 
 ![[Pasted image 20260918100245.png]]
 
