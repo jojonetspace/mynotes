@@ -12,6 +12,8 @@ Jst!QzPm@RFV123%
 https://wujingtest-3xl0a5as.myshopify.com
 https://admin.shopify.com/store/wujingtest-3xl0a5as/products
 
+商家:takeimage 和 jomsmith
+
 | 权限代码                           | 作用                                      |     |
 | ------------------------------ | --------------------------------------- | --- |
 | `read_metaobjects`             | 读取元对象条目                                 |     |
