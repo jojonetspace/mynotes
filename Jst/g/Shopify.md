@@ -27,6 +27,8 @@ https://admin.shopify.com/store/wujingtest-3xl0a5as/products
 ![[Pasted image 20261125094911.png]]
 
 todo:
+![[Pasted image 20261210115303.png]]
+![[Pasted image 20261210115247.png]]
 
 1. 产品原数据：https://help.shopify.com/zh-CN/manual/custom-data/features![[Pasted image 20261126135149.png]]
 2. ![[Pasted image 20261126135158.png]]
