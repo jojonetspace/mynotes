@@ -21,6 +21,7 @@ https://admin.shopify.com/store/wujingtest-3xl0a5as/products
 | `read_metaobject_definitions`  | 读取元对象定义                                 |     |
 | `write_metaobject_definitions` | 启用标准元对象定义（如颜色 `shopify--color-pattern`） |     |
 ![[Pasted image 20261211152657.png]]
+![[Pasted image 20261211154612.png]]
 
 | 系统里的叫法 | 存储字段                                     | Shopify 对应                                                                |
 | ------ | ---------------------------------------- | ------------------------------------------------------------------------- |
