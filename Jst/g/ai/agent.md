@@ -1,4 +1,14 @@
-### **一、缩短处理时间（减少API调用耗时）**
+### 
+- **图像处理技术栈**
+    
+    - **Python图像处理库**：
+        - Pillow官方文档（图片压缩、格式转换）。https://pillow.readthedocs.io/en/stable/
+        - OpenCV教程（图像分析）。https://opencv-python-tutroals.readthedocs.io/en/latest/
+    - **AI图像处理API**：
+        - 阿里云图像处理API文档（包括消除、生成、OCR等功能）。
+
+
+**一、缩短处理时间（减少API调用耗时）**
 
 #### **1. 优化图片输入**
 
