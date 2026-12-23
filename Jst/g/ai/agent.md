@@ -69,7 +69,7 @@
     - 例如：`Stable Diffusion`的`SDXL`模型可能比`V1.4`更高效。
 
 
-
+![[Pasted image 20261223170734.png]]
 初稿里的"局部重绘画布"是结果图的大图编辑器，对应 `ai-image.js` 里的 `openEditor`、`runEdit` 和画笔、撤销、清除这些方法。
 
 它现在是这样用的
